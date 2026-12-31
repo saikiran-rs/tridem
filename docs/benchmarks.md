@@ -235,17 +235,20 @@ RTX 3080 10 GB (about 1 GB of it used by Windows), Ryzen 5 5600X (6 cores, AVX2)
 
 ## The least RAM
 
-Two chats sharing one context, no parking, no pictures (`--parallel 2 --share-context --park-gib 0`), engine of 2026-12-22.
+Two chats sharing one context, no parking, no pictures (`--parallel 2 --share-context --park-gib 0`), engine of 2026-12-29, one answer per request.
 
 | | RAM used | Writing (snake, flappy, organizer) | Mean | Reading 6.5K / 16K / 65K |
 |---|---:|---:|---:|---:|
-| `UD-IQ2_XXS`, 3 cards | 8.9 GiB | 123.0, 134.3, 120.3 | 125.9 | 2,937 / 2,853 / 2,582 |
-| `UD-IQ2_XXS`, 2 cards | 16.4 GiB | 100.2, 104.4, 95.5 | 100.1 | 2,525 / 2,527 / 2,377 |
-| `UD-IQ3_XXS`, 3 cards | 22.3 GiB | 117.1, 114.2, 117.7 | 116.3 | 2,964 / 2,876 / 2,600 |
-| `UD-IQ3_XXS`, 2 cards | 29.7 GiB | 87.2, 83.1, 86.0 | 85.5 | 2,442 / 2,467 / 2,310 |
-| `UD-Q8_K_XL`, 3 cards | 31.3 GiB | 117.8, 112.1, 111.2 | 113.7 | 3,100 / 2,987 / 2,748 |
-| `UD-Q8_K_XL`, 2 cards | 38.8 GiB | 89.9, 90.2, 88.1 | 89.4 | 2,469 / 2,559 / 2,426 |
-With three cards 97.5 % of the 2-bit experts are in VRAM, so this file writes fastest there.
+| `UD-IQ2_XXS`, 3 cards | 8.4 GiB | 149.8, 153.5, 146.6 | 150.0 | 2,772 / 2,959 / 2,629 |
+| `UD-IQ2_XXS`, 2 cards | 15.1 GiB | 122.5, 118.9, 120.6 | 120.7 | 2,590 / 2,393 / 2,331 |
+| `UD-IQ3_XXS`, 3 cards | 21.6 GiB | 131.3, 131.9, 134.7 | 132.6 | 2,723 / 2,931 / 2,622 |
+| `UD-IQ3_XXS`, 2 cards | 29.3 GiB | 113.2, 100.0, 108.9 | 107.4 | 2,395 / 2,239 / 2,184 |
+| `UD-Q4_K_XL`, 3 cards | 31.3 GiB | 132.9, 131.6, 128.3 | 131.0 | 3,431 / 3,233 / 2,894 |
+| `UD-Q4_K_XL`, 2 cards | 38.7 GiB | 113.0, 106.1, 107.4 | 108.9 | 3,173 / 2,695 / 2,527 |
+| `UD-Q8_K_XL`, 3 cards | 31.3 GiB | 137.4, 132.7, 135.2 | 135.1 | 3,455 / 3,262 / 2,913 |
+| `UD-Q8_K_XL`, 2 cards | 38.7 GiB | 106.4, 108.5, 106.8 | 107.2 | 3,208 / 2,691 / 2,493 |
+
+With three cards every 2-bit expert is in VRAM, so this file writes fastest there.
 
 ## Answer quality
 

@@ -7,13 +7,13 @@
   "file": "NemoChonk-Nano-95B-A7B-Preview-UD-Q8_K_XL-00001-of-00002.gguf",
   "with": {
    "engine": "3c8ce316a1eacd90",
-   "server": "44fb82acf43abeea",
-   "docker": "ae267ae7644e6885",
+   "server": "31d64d547e710310",
+   "docker": "9c1c62e289abfd5a",
    ".dockerignore": "86bf0e8196ef9c74",
-   "app": "abcdde2aa14b4715",
+   "app": "3b4e4ff007a6a70f",
    "tridem.sh": "cf1bcd445adaf7a2",
-   "# What you need": "c332f3384076735d",
-   "# Start": "d8e58988201b59ab",
+   "# What you need": "4cdc59d7c254ac1a",
+   "# Start": "8c40765db7e10584",
    "# The chat page": "2bb78caa5cd806a3"
   }
  },
@@ -22,32 +22,32 @@
   "date": "2026-12-31",
   "checks": 19,
   "cards": 3,
-  "file": "NemoChonk-Nano-95B-A7B-Preview-UD-Q8_K_XL-00001-of-00002.gguf",
+  "file": "NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf",
   "with": {
    "engine": "3c8ce316a1eacd90",
-   "server": "44fb82acf43abeea",
-   "docker": "ae267ae7644e6885",
+   "server": "31d64d547e710310",
+   "docker": "9c1c62e289abfd5a",
    ".dockerignore": "86bf0e8196ef9c74",
-   "# What you need": "c332f3384076735d",
+   "# What you need": "4cdc59d7c254ac1a",
    "# 1. Get the code": "664f8058d401e595",
-   "# 2. Get the model": "fef29f3674af698f",
-   "# 3. Build": "e3ac7f34aab2c524",
+   "# 2. Get the model": "e8cb40d53c2878e4",
+   "# 3. Get the image": "865c2d41230609f2",
    "# 4. Run": "c043f4a0bcc5fd3b",
    "# 5. Test": "daa484e1c9b406ea",
    "# 6. Connect an agent or an app": "0c8df62e5e957e32",
-   "# Logs, stopping and errors": "b898c43d4cd157e5"
+   "# Logs, stopping and errors": "44c61b82d30bbb9d"
   }
  },
  "3": {
   "way": "by hand, one card, from other computers",
-  "date": "2026-12-30",
-  "checks": 20,
+  "date": "2026-12-31",
+  "checks": 19,
   "cards": 1,
-  "file": "NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf",
+  "file": "NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
   "with": {
    "engine": "3c8ce316a1eacd90",
-   "server": "44fb82acf43abeea",
-   "docker": "ae267ae7644e6885",
+   "server": "31d64d547e710310",
+   "docker": "9c1c62e289abfd5a",
    ".dockerignore": "86bf0e8196ef9c74",
    "# 4. Run": "c043f4a0bcc5fd3b",
    "# From other computers": "6bafcace608e35ea"
@@ -55,13 +55,13 @@
  },
  "4": {
   "way": "without Docker",
-  "date": "2026-12-29",
-  "checks": 20,
+  "date": "2026-12-31",
+  "checks": 19,
   "cards": 3,
   "file": "NemoChonk-Nano-95B-A7B-Preview-UD-Q8_K_XL-00001-of-00002.gguf",
   "with": {
    "engine": "3c8ce316a1eacd90",
-   "server": "44fb82acf43abeea",
+   "server": "31d64d547e710310",
    "# Without Docker": "84929b85b921f573"
   }
  },
@@ -73,46 +73,46 @@
   "file": "NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
   "with": {
    "engine": "3c8ce316a1eacd90",
-   "server": "44fb82acf43abeea",
-   "docker": "ae267ae7644e6885",
+   "server": "31d64d547e710310",
+   "docker": "9c1c62e289abfd5a",
    ".dockerignore": "86bf0e8196ef9c74",
-   "app": "abcdde2aa14b4715",
+   "app": "3b4e4ff007a6a70f",
    "tridem.sh": "cf1bcd445adaf7a2",
-   "# Start": "d8e58988201b59ab",
+   "# Start": "8c40765db7e10584",
    "# From other computers": "6bafcace608e35ea"
   }
  },
  "6": {
   "way": "by hand, several models and other options",
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "checks": 19,
   "cards": 3,
-  "file": "NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf",
+  "file": "NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
   "with": {
    "engine": "3c8ce316a1eacd90",
-   "server": "44fb82acf43abeea",
-   "docker": "ae267ae7644e6885",
+   "server": "31d64d547e710310",
+   "docker": "9c1c62e289abfd5a",
    ".dockerignore": "86bf0e8196ef9c74",
-   "# 2. Get the model": "fef29f3674af698f",
+   "# 2. Get the model": "e8cb40d53c2878e4",
    "# 4. Run": "c043f4a0bcc5fd3b",
    "# Options that matter": "5adc136c08b9f571"
   }
  },
  "7": {
   "way": "Windows",
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "checks": 19,
   "cards": 1,
   "file": "NemoChonk-Nano-95B-A7B-Preview-UD-IQ3_XXS.gguf",
   "with": {
    "engine": "3c8ce316a1eacd90",
-   "server": "44fb82acf43abeea",
-   "docker": "ae267ae7644e6885",
+   "server": "31d64d547e710310",
+   "docker": "9c1c62e289abfd5a",
    ".dockerignore": "86bf0e8196ef9c74",
-   "app": "abcdde2aa14b4715",
+   "app": "14d1848bb9140866",
    "tridem.bat": "b609f83422a4a272",
    "docs/windows.md": "cff4b1d6650a870c",
-   "# Windows": "00a090665540ed51"
+   "# Windows": "3e054443f3de704d"
   }
  }
 }

@@ -98,7 +98,8 @@ if ! refused=$(TRIDEM_API_KEY=$key docker run -d --name "$name" --gpus all --res
   case $refused in
     *"already in use"*|*"already allocated"*) why="another program uses port $port. Choose another one: --port 8081" ;;
     *"select device driver"*) why="containers cannot see the cards. Install the NVIDIA container toolkit and restart Docker (README.md: What you need)" ;;
-    *"Unable to find image"*) why="the image is not built yet: docker build -f docker/Dockerfile -t ${IMAGE:-tridem} ." ;;
+    *"Unable to find image"*) why="there is no Tridem image yet. Download it:
+  docker pull ghcr.io/saikiran-rs/tridem && docker tag ghcr.io/saikiran-rs/tridem ${IMAGE:-tridem}" ;;
     *"permission denied"*) why="you may not use Docker yet: sudo usermod -aG docker \$USER, then log out and in again" ;;
     *"command not found"*) why="Docker is not installed (README.md: What you need)" ;;
     *) why="Docker could not start Tridem" ;;

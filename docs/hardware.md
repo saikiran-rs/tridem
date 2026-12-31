@@ -58,9 +58,9 @@ The experts that do not fit in VRAM live in RAM, locked, and the CPU reads them 
 | 1 card, 2 chats with the full context each, no parking, no pictures (`--gpus 0 --parallel 2 --park-gib 0`) | **48 GiB** | 71.0 tokens/s | 2,157 tokens/s |
 | 2 cards, 8 chats with the full context each, 4 GiB of parking, pictures | 63 GiB | 109.1 tokens/s | 2,718 tokens/s |
 | 3 cards, the same | 67 GiB | 132.1 tokens/s | 3,134 tokens/s |
-| *Older engines (2026-12-21 and 22) and slower memory (DDR4-2133), together about 10 % slower at writing with two or three cards and 25 % with one, and half as fast at reading with one:* | | | |
-| 3 cards, 2 chats sharing the context, no parking, no pictures (`--parallel 2 --share-context --park-gib 0`) | **31 GiB** | 113.7 tokens/s | 2,987 tokens/s |
-| 2 cards, the same | **39 GiB** | 89.4 tokens/s | 2,559 tokens/s |
+| 3 cards, 2 chats sharing the context, no parking, no pictures (`--parallel 2 --share-context --park-gib 0`) | **31 GiB** | 135.1 tokens/s | 3,262 tokens/s |
+| 2 cards, the same | **39 GiB** | 107.2 tokens/s | 2,691 tokens/s |
+| *Older engines (2026-12-21 and 22) and slower memory (DDR4-2133), together 10 to 17 % slower at writing with two or three cards and 25 % with one, and half as fast at reading with one:* | | | |
 | 3 cards, default options (4 chats with the full context each, 4 GiB of parking, pictures) | 48 GiB | 118.8 tokens/s | 3,011 tokens/s |
 | 2 cards, default options | 52 GiB | 89.1 tokens/s | 2,586 tokens/s |
 | 1 card, 2 chats sharing the context, no parking, no pictures | **46 GiB** | 50.1 tokens/s | 1,077 tokens/s |
@@ -68,12 +68,12 @@ The experts that do not fit in VRAM live in RAM, locked, and the CPU reads them 
 
 With default options and three cards, `UD-Q4_K_XL` uses 48 GiB, `UD-Q3_K_XL` 46 GiB and `UD-IQ3_XXS` 39 GiB (**measured**).
 
-The least RAM with the small files, two chats, no parking, no pictures (**measured**, the last row with the engine of 2026-12-29, the others with that of 2026-12-22):
+The least RAM with the small files, two chats, no parking, no pictures (**measured**, the row "1 card, `--share-context`" with the engine of 2026-12-22, the others with that of 2026-12-29):
 
 | | `UD-IQ2_XXS` | Writing | Reading 16K | `UD-IQ3_XXS` | Writing | Reading 16K |
 |---|---:|---:|---:|---:|---:|---:|
-| 3 cards, `--share-context` | **8.9 GiB** | 125.9 | 2,853 | **22 GiB** | 116.3 | 2,876 |
-| 2 cards, `--share-context` | **16 GiB** | 100.1 | 2,527 | **30 GiB** | 85.5 | 2,467 |
+| 3 cards, `--share-context` | **8.4 GiB** | 150.0 | 2,959 | **22 GiB** | 132.6 | 2,931 |
+| 2 cards, `--share-context` | **15 GiB** | 120.7 | 2,393 | **29 GiB** | 107.4 | 2,239 |
 | 1 card, `--share-context` | **23.4 GiB** | 42.0 | 1,436 | **37 GiB** | 40.7 | 1,199 |
 | 1 card, full context for each chat | **25 GiB** | 86.0 | 1,709 | **38 GiB** | 72.3 | 1,539 |
 

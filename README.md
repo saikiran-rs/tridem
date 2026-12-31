@@ -76,7 +76,7 @@ Tridem is for computers whose cards are each too small for the model. It adds up
 - **Cards:** NVIDIA RTX 30, 40 or 50 series. One card, or two to four equal ones. 12 GB each or more is best; 10 GB and 8 GB cards work with [limits](#limits). See [docs/hardware.md](docs/hardware.md).
 - **RAM:** 64 GB runs everything. 32 GB is enough with a smaller file, see [Which file for your RAM](#which-file-for-your-ram).
 - **CPU:** AVX2 (Intel Haswell 2013 or newer, any AMD Ryzen). AVX-512 is used when present. With one card that makes no clear difference for the 4-bit and 8-bit files; the 2-bit file writes 86 instead of 71 tokens/s, the 3-bit file 72 instead of 55.
-- **Disk:** 35 to 65 GB on an SSD for the model, depending on the file, and 18 GB for the image.
+- **Disk:** 35 to 65 GB on an SSD for the model, depending on the file, and 5 GB for the image (18 GB if you build it yourself).
 - **Software:** Linux with the NVIDIA driver 580 or newer, Git, Python 3.10 or newer and Docker, set up as below. Or Windows 11 with Docker Desktop, see [Windows](#windows).
 
 On Linux, once:
@@ -95,7 +95,7 @@ cd tridem
 
 On Windows the last line is `tridem.bat`. On Linux, do the three steps [above](#what-you-need) first.
 
-This opens Tridem's terminal app. It shows your cards and memory and suggests settings that fit. When you press Start, it builds the image (10 to 15 minutes, only the first time), downloads the model file you chose and starts Tridem. Then it shows
+This opens Tridem's terminal app. It shows your cards and memory and suggests settings that fit. When you press Start, it downloads the Tridem image (0.9 GB) and the model file you chose and starts Tridem. If you changed the code, it builds the image instead (10 to 15 minutes). Then it shows
 the speed, the cards, the memory and the running requests. You can close it; Tridem keeps running, and `./tridem.sh` shows it again.
 
 Tab and the arrow keys move, Space or Enter chooses; the mouse works too. While Tridem runs, the bottom line shows the keys for the log, the settings and stopping it. Stopping in the app removes the container, so start it again from the app.
@@ -127,7 +127,7 @@ The app runs on Windows itself; the engine runs in [Docker Desktop](https://www.
 
 1. Install Docker Desktop, Python and Git: `winget install Docker.DockerDesktop`, `winget install Python.Python.3.13` and `winget install Git.Git`. Start Docker Desktop once.
 2. Get the code with the two `git` and `cd` lines [above](#start) and start `tridem.bat`. Docker may use only half of the RAM at first; the app says which two lines to write into `.wslconfig` to change that.
-3. Choose a file and press Start. The first start downloads 5 GB for the image and then the model; put the model on an SSD.
+3. Choose a file and press Start. The first start downloads the image (0.9 GB) and then the model; put the model on an SSD.
 
 Loading takes about four minutes. What was measured and what is left to do: [docs/windows.md](docs/windows.md). If you try it, please tell us how it went.
 
@@ -162,7 +162,7 @@ The drafter and the picture file are 7 GB together. The smaller model files work
 | `UD-Q3_K_XL` | `*UD-Q3_K_XL.gguf` | 50 GB | 46 GiB | 120.4 / 153 | 2,898 |
 | `UD-IQ3_XXS` | `*UD-IQ3_XXS.gguf` | 41 GB | 39 GiB | 117.7 / 154 | 2,815 |
 
-Measured on the machine above with default options (three cards) and the engine of 2026-12-22; the current one writes about 10 % faster with `UD-Q8_K_XL`, the others were not measured again. A smaller file saves RAM and disk, not time: all four write within 3 % of each other, and the 3-bit files read
+Measured on the machine above with default options (three cards) and the engine of 2026-12-22; the current one writes 10 to 20 % faster. A smaller file saves RAM and disk, not time: all four write within 3 % of each other, and the 3-bit files read
 prompts 3 to 8 % slower. There is a 2-bit file too (`*UD-IQ2_XXS.gguf`, 27 GB) for computers with little RAM; its answers are weaker. `UD-Q8_K_XL` and `UD-Q4_K_XL` hold the experts in the model's own 4-bit format, so start with one of these when you have the RAM. We checked that all four files answer, call tools, read pictures and find a fact in a 70,000-token
 prompt. How well they answer is in the next section.
 
@@ -173,8 +173,8 @@ The fewer cards you have, the more of the model sits in RAM. Tridem's own use, m
 | | `UD-IQ2_XXS` (27 GB, `*UD-IQ2_XXS.gguf`) | `UD-IQ3_XXS` (41 GB) | `UD-Q8_K_XL` (58 GB) |
 |---|---:|---:|---:|
 | **One** RTX 3060 | **25 GiB**, 86.0 / 107 tokens/s | 38 GiB, 72.3 / 94 tokens/s | 48 GiB, 71.0 / 90 tokens/s |
-| **Two** (engine of 2026-12-22) | 16 GiB, 100.1 / 119 | 30 GiB, 85.5 / 118 | 39 GiB, 89.4 / 116 |
-| **Three** (engine of 2026-12-22) | 8.9 GiB, 125.9 / 144 | 22 GiB, 116.3 / 156 | 31 GiB, 113.7 / 144 |
+| **Two** | 15 GiB, 120.7 / 147 | 29 GiB, 107.4 / 131 | 39 GiB, 107.2 / 135 |
+| **Three** | 8.4 GiB, 150.0 / 175 | 22 GiB, 132.6 / 180 | 31 GiB, 135.1 / 171 |
 | Right answers to 800 test questions | 620 (77.5 %) | 649 (81.1 %) | 651 (81.4 %) |
 
 - `UD-IQ3_XXS` answered as well as the largest file; two questions are within chance.
@@ -185,13 +185,20 @@ The fewer cards you have, the more of the model sits in RAM. Tridem's own use, m
 All with gpu-unlock on the test machine above. The options for this: `--parallel 2 --park-gib 0` with one card, plus `--share-context` with two or three. The questions come from HellaSwag and WinoGrande; details in
 [docs/benchmarks.md](docs/benchmarks.md).
 
-### 3. Build
+### 3. Get the image
+
+```bash
+docker pull ghcr.io/saikiran-rs/tridem
+docker tag ghcr.io/saikiran-rs/tridem tridem
+```
+
+That is a 0.9 GB download. Or build it yourself, for example after changing the code:
 
 ```bash
 docker build -f docker/Dockerfile -t tridem .
 ```
 
-This takes 10 to 15 minutes, downloads 5 GB first and needs 18 GB on the disk. Docker may warn that its own "legacy builder" is old; that does not matter. Six numbered steps, `[1/6]` to `[6/6]`, run once for each CPU type (AVX2 and AVX-512); the long ones report every 30 seconds.
+Building takes 10 to 15 minutes, downloads 5 GB first and needs 18 GB on the disk. Docker may warn that its own "legacy builder" is old; that does not matter. Six numbered steps, `[1/6]` to `[6/6]`, run once for each CPU type (AVX2 and AVX-512); the long ones report every 30 seconds.
 
 ### 4. Run
 
@@ -304,7 +311,7 @@ After a restart of the computer Tridem is stopped: `docker start tridem`.
 | `containers cannot see the cards` | install the NVIDIA container toolkit and restart Docker, see [What you need](#what-you-need) |
 | `you may not use Docker yet` | run the command it names, then log out and in again |
 | `no such file or folder` | check the path after `-m` |
-| `the image is not built yet` | do step 3 first |
+| `there is no Tridem image yet` | do step 3 first |
 | `several models in ...` | copy one of the `-m` lines it prints |
 | `warning: no drafter` | download the `mtp-...` file too, see step 2 |
 | `warning: no API key` | everyone in your network can use the model: add `--api-key`, or `--no-api-key` if that is what you want |
@@ -324,9 +331,10 @@ The chat page is part of the server and opens at its address; the terminal app i
 | What is downloaded | When | From |
 |---|---|---|
 | Model, drafter and picture files | by you, or by the app when files are missing | Hugging Face, fixed versions; the app checks their SHA-256 |
-| Base images `nvidia/cuda` and `python` | building the image | Docker Hub |
-| `libgomp1` | building the image | Debian |
-| `tiktoken`, `pillow` and the packages they need | building the image | PyPI |
+| The Tridem image of the newest release | first start of the terminal app, or step 3 | GitHub (`ghcr.io`), built there from the code of the release |
+| Base images `nvidia/cuda` and `python` | only if you build the image | Docker Hub |
+| `libgomp1` | only if you build the image | Debian |
+| `tiktoken`, `pillow` and the packages they need | only if you build the image | PyPI |
 | `textual` and the packages it needs | first start of the terminal app | PyPI |
 
 ### Without Docker
@@ -396,4 +404,4 @@ Reports, speeds, ideas and code are welcome: [CONTRIBUTING.md](CONTRIBUTING.md),
 - [llama.cpp](https://github.com/ggml-org/llama.cpp) defined the GGUF file format and its quantizations (MIT, see [NOTICE](NOTICE)).
 - [gpu-unlock](https://github.com/Zagitta/gpu-unlock) by Zagitta.
 
-Tridem is a [MapleHat](https://www.maplehat.com/) project, created by [saikiran-rs](https://github.com/saikiran-rs). Its code is under the [MIT license](LICENSE). It is not affiliated with Mistral AI or NVIDIA.
+Tridem is a [MapleHat](https://www.maplehat.com/) project, created by [saikiran-rs](https://github.com/saikiran-rs). Its code is under the [MIT license](LICENSE); the image also holds parts of NVIDIA's CUDA toolkit under NVIDIA's license, see [NOTICE](NOTICE). It is not affiliated with Mistral AI or NVIDIA.

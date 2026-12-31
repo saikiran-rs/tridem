@@ -1,4 +1,4 @@
-"""Docker and downloads: build the image, fetch model files, start, stop, read the log, ask the server."""
+"""Docker and downloads: get the image, fetch model files, start, stop, read the log, ask the server."""
 import hashlib
 import json
 import os
@@ -16,7 +16,8 @@ from .plan import Part, Plan
 
 ROOT = Path(__file__).resolve().parents[2]                          # the Tridem folder
 IMAGE, NAME = os.environ.get("TRIDEM_IMAGE", "tridem"), "tridem"
-IMAGE_SPACE = 18 * 10**9                                            # what building it takes on the disk
+FINISHED = "ghcr.io/saikiran-rs/tridem"                              # the images of the releases (.github/workflows/image.yml)
+FINISHED_SPACE, IMAGE_SPACE = 5 * 10**9, 18 * 10**9                 # what downloading one takes on the disk, and what building it takes
 
 
 class Failed(RuntimeError):
@@ -29,8 +30,8 @@ def sources() -> str:
     files = [ROOT / "docker" / "Dockerfile", ROOT / "LICENSE", ROOT / "NOTICE", ROOT / "server" / "requirements.txt", ROOT / "server" / "expert-profile.txt", ROOT / "engine" / "Makefile"]
     files += [p for p in (ROOT / "engine").iterdir() if p.suffix in (".cu", ".cuh", ".cpp", ".hpp", ".inc")]
     files += [p for p in (ROOT / "server" / "tridem_server").rglob("*") if p.is_file() and "__pycache__" not in p.parts]
-    for p in sorted(files):
-        h.update(p.relative_to(ROOT).as_posix().encode() + b"\0" + hashlib.sha256(p.read_bytes()).digest())
+    for name in sorted(p.relative_to(ROOT).as_posix() for p in files):          # (by name: Windows sorts paths in another order)
+        h.update(name.encode() + b"\0" + hashlib.sha256((ROOT / name).read_bytes()).digest())
     return h.hexdigest()[:16]
 
 
@@ -40,6 +41,12 @@ def image_state() -> str:
     if r.returncode:
         return "missing"
     return "ready" if "TRIDEM_IMAGE" in os.environ or r.stdout.strip() == sources() else "old"      # (an image chosen by hand is taken as it is)
+
+
+def finished_image() -> str:
+    """The published image that was made from exactly the files in this folder.  Empty when there is none: changed files, a version between two releases, no connection."""
+    name = "%s:sources-%s" % (FINISHED, sources())
+    return name if run("docker", "manifest", "inspect", name, timeout=30).returncode == 0 else ""
 
 
 def container() -> str:
@@ -66,10 +73,20 @@ def network_address() -> str:
 
 
 def build(say, stop: threading.Event):
-    """docker build, line by line to say()."""
-    p = subprocess.Popen(["docker", "build", "-f", str(ROOT / "docker" / "Dockerfile"), "-t", IMAGE, "--label", "tridem.sources=" + sources(), str(ROOT)],
-                         stdout=subprocess.PIPE,
-                         stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
+    _docker(["build", "-f", str(ROOT / "docker" / "Dockerfile"), "-t", IMAGE, "--label", "tridem.sources=" + sources(), str(ROOT)], say, stop, "the image could not be built")
+
+
+def download(name: str, say, stop: threading.Event):
+    """A finished image, under the name that the app and docker/run.sh use."""
+    _docker(["pull", name], say, stop, "the image could not be downloaded")
+    r = run("docker", "tag", name, IMAGE)
+    if r.returncode or image_state() != "ready":
+        raise Failed("the downloaded image cannot be used: %s" % (r.stderr.strip()[:300] or "it was made from other files"))
+
+
+def _docker(command: list, say, stop: threading.Event, failed: str):
+    """A long docker command, line by line to say()."""
+    p = subprocess.Popen(["docker", *command], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
                          env={**os.environ, "BUILDKIT_PROGRESS": "plain"}, **_HIDE)          # (a --progress flag would fail with Ubuntu's own Docker)
     for line in p.stdout:
         if not any(x in line for x in ("legacy builder", "buildx")):   # (Docker's advice about its own builder; both builders work)
@@ -78,7 +95,7 @@ def build(say, stop: threading.Event):
             p.terminate()
             raise Failed("stopped")
     if p.wait():
-        raise Failed("the image could not be built (the messages above say why)")
+        raise Failed(failed + " (the messages above say why)")
 
 
 def _remove() -> None:
@@ -120,8 +137,8 @@ def log(lines: int = 200) -> list:
     return (r.stdout + r.stderr).splitlines()
 
 
-def no_space(folder: Path, missing: list, build: bool) -> list:
-    """What is wrong with the free disk space for these downloads and, with build, the image: no sentence or one."""
+def no_space(folder: Path, missing: list, image: int) -> list:
+    """What is wrong with the free disk space for these downloads and an image that takes this many bytes: no sentence or one."""
     def disk(p: Path):
         while not p.exists():
             p = p.parent
@@ -130,12 +147,12 @@ def no_space(folder: Path, missing: list, build: bool) -> list:
     images, words = Path("/var/lib/docker"), "for the model"         # (Docker Desktop keeps its images in a disk of its own)
     try:
         where, free = disk(folder)
-        if build and images.exists():
+        if image and images.exists():
             there, room = disk(images)
             if there == where:
-                need, words = need + IMAGE_SPACE, "for the model and the image" if missing else "for the image"
-            elif room < IMAGE_SPACE:
-                return ["not enough disk space for the image: it takes %.0f GB in %s, %.0f GB are free" % (IMAGE_SPACE / 1e9, images, room / 1e9)]
+                need, words = need + image, "for the model and the image" if missing else "for the image"
+            elif room < image:
+                return ["not enough disk space for the image: it takes %.0f GB in %s, %.0f GB are free" % (image / 1e9, images, room / 1e9)]
     except OSError:
         return []                                                   # (cannot look: the download or the build will say it)
     return ["not enough disk space %s: %.0f GB needed in %s, %.0f GB free. Make room%s" % (

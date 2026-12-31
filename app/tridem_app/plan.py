@@ -48,17 +48,17 @@ MODELS = (
     ModelFile("UD-Q8_K_XL", "8-bit", "best answers",
               _split("UD-Q8_K_XL", (49963182176, "6ec65a7884ab65aa334d30bdfd8f918a779ee9d35745221f1950abf883701392", OLD),
                      (8061577568, "9186494fce5b6b12c1dd8a3dfc8ce05d28cc10bd8b6d5e82c95be21d1b286c26", OLD)),
-              {1: 45.7, 2: 38.8, 3: 31.7}, {1: 71, 2: 89, 3: 114}),
+              {1: 45.7, 2: 38.8, 3: 31.7}, {1: 71, 2: 107, 3: 135}),
     ModelFile("UD-Q4_K_XL", "4-bit", "as fast as 8-bit, fits 10 GB cards",
               _split("UD-Q4_K_XL", (49524185280, "acaa1922b5c5ec587179a7781ae1d144a985b7929406e9a21c4d59dc0a594c8d", NEW),
                      (3858659584, "c874ab8b2eac25887ac94889ef1bf966f91945e35f107f020d1f1b84b94ff5c4", NEW)),
-              {1: 45.7, 2: 38.8, 3: 31.7}, {1: 73, 3: 119}),
+              {1: 45.7, 2: 38.8, 3: 31.7}, {1: 73, 2: 109, 3: 131}),
     ModelFile("UD-IQ3_XXS", "3-bit", "as good in our test, less RAM",
               (Part(NAME + "-UD-IQ3_XXS.gguf", 41400149536, "188ff74867fc4e4658269c961164232537bb8a7bc1666b6d91a780c1a5861e29"),),
-              {1: 36.7, 2: 29.7, 3: 22.3}, {1: 72, 2: 86, 3: 116}),
+              {1: 36.7, 2: 29.7, 3: 22.3}, {1: 72, 2: 107, 3: 133}),
     ModelFile("UD-IQ2_XXS", "2-bit", "weaker answers, least RAM",
               (Part(NAME + "-UD-IQ2_XXS.gguf", 26760020512, "72a642e0b534291b6af359d08813d31d674d33cd0c5312ee035c0dc081b55839"),),
-              {1: 23.4, 2: 16.4, 3: 8.8}, {1: 86, 2: 100, 3: 126}),
+              {1: 23.4, 2: 16.4, 3: 8.8}, {1: 86, 2: 121, 3: 150}),
 )
 DRAFTER = Part("mtp-%s-Q8_0.gguf" % NAME, 3530492736, "634a6f417421b99bc16e02e1844e55b352406de3adbbd84e4df6fbb536ba69ce", OLD)
 PICTURES = Part("mmproj-BF16.gguf", 3375479264, "6bbdcc3e5c69bc909d19fbd9f7eaaf35096018354398ec723198d932b0b1087b", OLD)

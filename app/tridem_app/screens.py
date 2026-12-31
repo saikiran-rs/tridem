@@ -124,7 +124,7 @@ class Setup(Page):
 
     def __init__(self, back=None):
         super().__init__()
-        self.back, self.build = back, False                         # back: makes the screen this one was opened from; build: the image is still to be made
+        self.back, self.image = back, 0                             # back: makes the screen this one was opened from; image: the disk space it still needs
         self.machine, self.plan, self.filling = pc.Machine(), plans.load() or plans.Plan(model=plans.MODELS[0].key), True
         self.fresh, self.suggested = plans.load() is None, None
 
@@ -172,7 +172,7 @@ class Setup(Page):
     @work(thread=True, exclusive=True)
     def action_look(self):
         m = pc.look()
-        self.build = m.docker.state == "ok" and runner.image_state() != "ready"
+        self.image = runner.FINISHED_SPACE if m.docker.state == "ok" and runner.image_state() != "ready" else 0     # (Start looks whether it has to be built)
         self.from_thread(self.seen, m)
 
     def check_action(self, action: str, parameters):
@@ -259,7 +259,7 @@ class Setup(Page):
         if not p.folder:
             out.append("choose a model folder")
         else:
-            out += runner.no_space(pc.Path(p.folder).expanduser(), p.missing(m), self.build)
+            out += runner.no_space(pc.Path(p.folder).expanduser(), p.missing(m), self.image)
         return out
 
     def refresh_need(self):
@@ -339,11 +339,14 @@ class Prepare(Page):
             image = runner.image_state()
             missing = self.plan.missing(self.machine)
             folder = pc.Path(self.plan.folder).expanduser()
-            for problem in runner.no_space(folder, missing, image != "ready"):          # (before the ten minutes of building)
+            finished = image != "ready" and runner.finished_image()
+            for problem in runner.no_space(folder, missing, 0 if image == "ready" else runner.FINISHED_SPACE if finished else runner.IMAGE_SPACE):       # (before anything long starts)
                 raise runner.Failed(problem)
-            if image != "ready":
-                self.step("Building the Tridem image (only the first time: 10 to 15 minutes, a 5 GB download, 18 GB on the disk)" if image == "missing" else
-                          "Building the Tridem image again, for the new version in this folder")
+            if finished:
+                self.step("Downloading the Tridem image (0.9 GB)")
+                runner.download(finished, self.say, self.stopping)
+            elif image != "ready":
+                self.step("Building the Tridem image, because there is no finished one for this version (10 to 15 minutes, a 5 GB download, 18 GB on the disk)")
                 runner.build(self.say, self.stopping)
             for i, part in enumerate(missing):
                 name = part.path.rsplit("/", 1)[-1]
