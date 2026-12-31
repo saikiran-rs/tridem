@@ -10,7 +10,7 @@
    "server": "31d64d547e710310",
    "docker": "9c1c62e289abfd5a",
    ".dockerignore": "86bf0e8196ef9c74",
-   "app": "3b4e4ff007a6a70f",
+   "app": "14d1848bb9140866",
    "tridem.sh": "cf1bcd445adaf7a2",
    "# What you need": "4cdc59d7c254ac1a",
    "# Start": "8c40765db7e10584",
@@ -76,7 +76,7 @@
    "server": "31d64d547e710310",
    "docker": "9c1c62e289abfd5a",
    ".dockerignore": "86bf0e8196ef9c74",
-   "app": "3b4e4ff007a6a70f",
+   "app": "14d1848bb9140866",
    "tridem.sh": "cf1bcd445adaf7a2",
    "# Start": "8c40765db7e10584",
    "# From other computers": "6bafcace608e35ea"
@@ -111,7 +111,7 @@
    ".dockerignore": "86bf0e8196ef9c74",
    "app": "14d1848bb9140866",
    "tridem.bat": "b609f83422a4a272",
-   "docs/windows.md": "cff4b1d6650a870c",
+   "docs/windows.md": "d383be46d26d4df7",
    "# Windows": "3e054443f3de704d"
   }
  }
