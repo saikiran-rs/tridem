@@ -1,0 +1,76 @@
+{
+ "standard": 1,
+ "date": "2026-12-31",
+ "by": "saikiran-rs",
+ "note": "",
+ "version": {
+  "tridem": "0.1.0",
+  "commit": "2c3da3644"
+ },
+ "file": "NemoChonk-Nano-95B-A7B-Preview-UD-Q8_K_XL-00001-of-00002.gguf",
+ "settings": {
+  "context": 262144,
+  "chats": 2,
+  "share_context": false,
+  "pictures": true
+ },
+ "computer": {
+  "cards": [
+   {
+    "name": "RTX 3060",
+    "gib": 12,
+    "link": "PCIe 3 x16"
+   }
+  ],
+  "driver": "595.112.07",
+  "gpu_unlock": true,
+  "cpu": "i9-7920X",
+  "cores": 12,
+  "ram_gib": 94,
+  "ram": "8x DDR4-3200, 4 channels",
+  "system": "Ubuntu 26.04.1 LTS"
+ },
+ "writing": {
+  "snake": {
+   "tokens": 3000,
+   "average": 66.7,
+   "best_5s": 75.2
+  },
+  "flappy": {
+   "tokens": 3000,
+   "average": 65.1,
+   "best_5s": 76.6
+  },
+  "organizer": {
+   "tokens": 2654,
+   "average": 72.5,
+   "best_5s": 94.2
+  }
+ },
+ "reading": {
+  "8000": {
+   "tokens": 8047,
+   "from_cache": 0,
+   "per_second": 2201.0,
+   "codes_found": 3
+  },
+  "16000": {
+   "tokens": 15981,
+   "from_cache": 0,
+   "per_second": 2117.2,
+   "codes_found": 3
+  },
+  "93000": {
+   "tokens": 95412,
+   "from_cache": 0,
+   "per_second": 1873.4,
+   "codes_found": 3
+  }
+ },
+ "chats": {
+  "at_once": 2,
+  "tokens": 1200,
+  "per_second": 84.4
+ },
+ "ram_used_gib": 48.2
+}

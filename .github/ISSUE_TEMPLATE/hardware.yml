@@ -1,11 +1,11 @@
 name: Hardware report
-description: How Tridem runs on your computer, good or bad
+description: How fast Tridem is on your computer, or what did not work there
 title: "Hardware: "
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you. The panel "Details" on the chat page shows the speeds; a longer answer gives a better number. Everything you write here is public.
+        Thank you. [One command](https://github.com/saikiran-rs/tridem/blob/main/docs/results/README.md#measure-your-computer) measures your computer and writes a file; paste it below. Everything you write here is public.
   - type: input
     id: cards
     attributes:
@@ -14,30 +14,11 @@ body:
     validations:
       required: true
   - type: textarea
-    id: computer
+    id: result
     attributes:
-      label: The rest of the computer
-      value: |
-        CPU:
-        RAM (size, speed, sticks):
-        PCIe of each card, if you know it:
-        System and NVIDIA driver:
-    validations:
-      required: true
-  - type: input
-    id: model
-    attributes:
-      label: Model file
-      placeholder: UD-Q4_K_XL
-    validations:
-      required: true
-  - type: textarea
-    id: speed
-    attributes:
-      label: Speed
-      value: |
-        Writing (tokens/s):
-        Reading a long prompt (tokens/s, and how long the prompt was):
+      label: The result file
+      description: The contents of the file that `python3 tests/bench.py` wrote. If it did not run, what you saw instead.
+      render: json
     validations:
       required: true
   - type: input
@@ -45,11 +26,6 @@ body:
     attributes:
       label: Options you changed
       placeholder: --parallel 2 --share-context
-  - type: input
-    id: version
-    attributes:
-      label: Version
-      description: "`git rev-parse --short HEAD` in the tridem folder"
   - type: textarea
     id: notes
     attributes:

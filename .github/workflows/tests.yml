@@ -32,6 +32,9 @@ jobs:
       - name: docker/run.sh and the start scripts
         if: always()
         run: python tests/test_run.py && bash -n tridem.sh docker/run.sh
+      - name: The speed test, and the results in docs/results
+        if: always()
+        run: python tests/test_bench.py
       - name: The server, with a stand-in for the engine
         if: always() && matrix.python != '3.10'
         run: ../env/bin/python tests/test_server.py

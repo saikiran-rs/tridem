@@ -74,7 +74,16 @@ class T(unittest.TestCase):
                 try: c = http.client.HTTPConnection("127.0.0.1", port, timeout=20); c.request("GET", path); r = c.getresponse(); return r.status, json.loads(r.read())
                 except OSError: time.sleep(.1)
             raise RuntimeError(open(d + "/log").read())
-        return p, get
+        get.port, get.cards = port, lambda: get("/status")[1]["cards"]; return p, get
+    def test_the_speed_test(self):
+        """tests/bench.py finds everything it needs in this server; the stand-in for the engine cannot know the codes in the texts"""
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "reply.json").write_text(json.dumps({"ids": E("one two three four"), "repeat": True, "delay": .0002})); p, get = self.other(d, FAKE_CTX="131072")
+            while get("/health")[0] != 200: time.sleep(.1)
+            cards = get.cards()
+            r = subprocess.run([sys.executable, str(ROOT / "tests/bench.py"), "http://127.0.0.1:%d" % get.port, "--out", d + "/out"], capture_output=True, text=True, timeout=120); p.send_signal(signal.SIGTERM); p.wait(15)
+            self.assertEqual(re.findall(r"^  (.*)$", r.stdout, re.M), ["%d tokens of text: 0 of 3 codes found" % n for n in (8000, 16000, 93000)] + ([] if cards else ["no cards or no CPU"]), r.stdout + r.stderr)
+            x = json.loads(next(Path(d, "out").iterdir()).read_text()); self.assertEqual(([w["tokens"] for w in x["writing"].values()], x["chats"]["tokens"], x["settings"]["context"]), ([3000] * 3, 2400, 131072))
     def test_loading(self):
         with tempfile.TemporaryDirectory() as d:
             p, get = self.other(d, FAKE_LOAD="2")
