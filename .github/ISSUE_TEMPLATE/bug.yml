@@ -1,0 +1,61 @@
+name: Bug
+description: Something does not work, or the README is wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The README has a table of [common errors](https://github.com/saikiran-rs/tridem#logs-stopping-and-errors). Everything you write here is public: leave out your API key and private chats.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: dropdown
+    id: start
+    attributes:
+      label: How do you start Tridem?
+      options:
+        - Terminal app (tridem.sh)
+        - By hand with Docker (docker/run.sh)
+        - Without Docker
+        - Windows (tridem.bat)
+        - It does not get that far
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: The command, or the settings in the app
+      description: Without the API key.
+      render: text
+  - type: textarea
+    id: computer
+    attributes:
+      label: Your computer
+      description: "`nvidia-smi` shows the cards and the driver."
+      value: |
+        Cards:
+        NVIDIA driver:
+        CPU:
+        RAM:
+        System:
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model file
+      placeholder: UD-Q4_K_XL
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "`git rev-parse --short HEAD` in the tridem folder"
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: "`docker logs --tail 50 tridem`, or the text in the terminal"
+      render: text

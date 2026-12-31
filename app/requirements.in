@@ -1,0 +1,3 @@
+# the terminal app only; the server does not need it.  requirements.txt is made from this file (exact versions with checksums):
+#   uv pip compile --universal --python-version 3.10 --generate-hashes app/requirements.in -o app/requirements.txt
+textual==8.2.8

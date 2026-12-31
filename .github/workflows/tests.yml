@@ -1,0 +1,46 @@
+# The tests that need no graphics card, for every pull request.  docs/testing.md has the rest.
+name: tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  quick:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.13"]          # 3.10: the terminal app only, the server needs 3.11
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1        # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0    # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install (exact versions with checksums)
+        run: |
+          python -m venv ../env && ../env/bin/pip install -q --require-hashes --only-binary :all: -r app/requirements.txt ${{ matrix.python != '3.10' && '-r server/requirements.txt' || '' }}
+          # only the first part of the model file, it has the vocabulary
+          curl -fsSL --retry 3 -r 0-23999999 -o ../head.gguf https://huggingface.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF/resolve/25d0e9572ce7fec24a70273d1b1e745f5f052290/UD-Q8_K_XL/NemoChonk-Nano-95B-A7B-Preview-UD-Q8_K_XL-00001-of-00002.gguf
+          echo "TRIDEM_TEST_GGUF=$(realpath ../head.gguf)" >> "$GITHUB_ENV"
+      - name: The terminal app
+        run: ../env/bin/python tests/test_app.py
+      - name: docker/run.sh and the start scripts
+        if: always()
+        run: python tests/test_run.py && bash -n tridem.sh docker/run.sh
+      - name: The server, with a stand-in for the engine
+        if: always() && matrix.python != '3.10'
+        run: ../env/bin/python tests/test_server.py
+      - name: The six ways to run Tridem, with the README's own commands
+        if: always() && matrix.python != '3.10'
+        run: ../env/bin/python tests/test_ways.py
+      - name: Which ways have to be tested again with cards
+        if: always()
+        run: |
+          python tests/ways.py > ways.txt || true
+          cat ways.txt
+          { echo '### Ways to run Tridem'; echo '```'; cat ways.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

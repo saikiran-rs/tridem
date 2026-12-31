@@ -1,0 +1,30 @@
+Tridem
+Copyright (c) 2026 saikiran-rs and the Tridem contributors (MIT License, see LICENSE)
+
+The codebooks in engine/nc_grids.hpp (IQ3_XXS, IQ3_S, IQ2_S, IQ2_XS, IQ2_XXS, IQ1_S), the block layouts read by engine/nc_weights.cpp,
+engine/nc_dense.hpp and engine/nc_experts.hpp and the 4-bit table lookup in engine/nc_kernels.cuh come from llama.cpp / ggml, https://github.com/ggml-org/llama.cpp,
+under this license:
+
+    MIT License
+
+    Copyright (c) 2023-2026 The ggml authors
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+    documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+    rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+    persons to whom the Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+    WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+    COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+    OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+The chat page's fonts (server/tridem_server/web/fonts) are unchanged files of Inter 4.1, Copyright (c) 2016 The Inter Project Authors
+(https://github.com/rsms/inter), and JetBrains Mono 2.304, Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono),
+both under the SIL Open Font License 1.1; the license texts are beside the files.
+
+The model is not part of this repository and has its own license (Mistral 5 ecosystem open weight license):
+https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview

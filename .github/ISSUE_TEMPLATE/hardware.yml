@@ -1,0 +1,56 @@
+name: Hardware report
+description: How Tridem runs on your computer, good or bad
+title: "Hardware: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. The panel "Details" on the chat page shows the speeds; a longer answer gives a better number. Everything you write here is public.
+  - type: input
+    id: cards
+    attributes:
+      label: Graphics cards
+      placeholder: 2x RTX 4060 Ti 16 GB
+    validations:
+      required: true
+  - type: textarea
+    id: computer
+    attributes:
+      label: The rest of the computer
+      value: |
+        CPU:
+        RAM (size, speed, sticks):
+        PCIe of each card, if you know it:
+        System and NVIDIA driver:
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model file
+      placeholder: UD-Q4_K_XL
+    validations:
+      required: true
+  - type: textarea
+    id: speed
+    attributes:
+      label: Speed
+      value: |
+        Writing (tokens/s):
+        Reading a long prompt (tokens/s, and how long the prompt was):
+    validations:
+      required: true
+  - type: input
+    id: options
+    attributes:
+      label: Options you changed
+      placeholder: --parallel 2 --share-context
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "`git rev-parse --short HEAD` in the tridem folder"
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything that did not go smoothly?

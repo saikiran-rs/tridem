@@ -1,0 +1,4 @@
+# What the server needs.  requirements.txt is made from this file (exact versions with checksums):
+#   uv pip compile --universal --python-version 3.11 --generate-hashes server/requirements.in -o server/requirements.txt
+tiktoken==0.14.0
+pillow==13.0.0

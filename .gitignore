@@ -1,0 +1,9 @@
+*.o
+/engine/tridem-engine*
+/engine/vistest
+/build/
+/tests/build/
+__pycache__/
+/app/.venv/
+/server/.venv/
+/models/

@@ -1,0 +1,3 @@
+# the same line endings everywhere, whatever Git on Windows is set to
+* text=auto eol=lf
+*.bat text eol=crlf

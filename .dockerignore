@@ -1,0 +1,10 @@
+# Only what the image is made from.  A models folder beside it must never be copied to Docker: it is up to 65 GB.
+*
+!engine
+!server
+!LICENSE
+!NOTICE
+engine/tridem-engine*
+engine/vistest
+server/.venv
+**/__pycache__
