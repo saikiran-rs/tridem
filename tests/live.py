@@ -34,7 +34,8 @@ FONT = {"0": "01110 10001 10001 10001 10001 10001 01110", "1": "00100 01100 0010
 
 def picture(number: str, w: int, h: int, shade: int) -> dict:
     """A PNG of w x h with the number in large digits on colored stripes, as a part of a message"""
-    dot = min(w // 36, h // 9); x0, y0 = (w - 29 * dot) // 2, (h - 7 * dot) // 2; rows = []
+    # at most 24 pixels a dot once the engine has made the picture fit 1540: the model misreads digits that are much larger
+    dot = min(w // 36, h // 9, 24 * max(w, h, 1540) // 1540); x0, y0 = (w - 29 * dot) // 2, (h - 7 * dot) // 2; rows = []
     for y in range(h):
         back = bytes((200 + (y // 40 * 17 + shade) % 50, 205 + (y // 40 * 29) % 45, 210 + (y // 40 * 11 + shade) % 40)); line = (y - y0) // dot if y >= y0 else -1
         if 0 <= line < 7:

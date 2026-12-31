@@ -1,7 +1,7 @@
 {
  "1": {
   "way": "terminal app, all cards",
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "checks": 19,
   "cards": 3,
   "file": "NemoChonk-Nano-95B-A7B-Preview-UD-Q8_K_XL-00001-of-00002.gguf",
@@ -10,26 +10,26 @@
    "server": "44fb82acf43abeea",
    "docker": "ae267ae7644e6885",
    ".dockerignore": "86bf0e8196ef9c74",
-   "app": "41422f4a5a722a8c",
+   "app": "abcdde2aa14b4715",
    "tridem.sh": "cf1bcd445adaf7a2",
    "# What you need": "c332f3384076735d",
-   "# Start": "56b8da8a17a9e956",
+   "# Start": "d8e58988201b59ab",
    "# The chat page": "2bb78caa5cd806a3"
   }
  },
  "2": {
   "way": "by hand with Docker, all cards",
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "checks": 19,
   "cards": 3,
-  "file": "NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf",
+  "file": "NemoChonk-Nano-95B-A7B-Preview-UD-Q8_K_XL-00001-of-00002.gguf",
   "with": {
    "engine": "3c8ce316a1eacd90",
    "server": "44fb82acf43abeea",
    "docker": "ae267ae7644e6885",
    ".dockerignore": "86bf0e8196ef9c74",
    "# What you need": "c332f3384076735d",
-   "# 1. Get the code": "4be4f524b00d2ccb",
+   "# 1. Get the code": "664f8058d401e595",
    "# 2. Get the model": "fef29f3674af698f",
    "# 3. Build": "e3ac7f34aab2c524",
    "# 4. Run": "c043f4a0bcc5fd3b",
@@ -67,18 +67,18 @@
  },
  "5": {
   "way": "terminal app, some of the cards, network with a key",
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "checks": 20,
   "cards": 2,
-  "file": "NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf",
+  "file": "NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
   "with": {
    "engine": "3c8ce316a1eacd90",
    "server": "44fb82acf43abeea",
    "docker": "ae267ae7644e6885",
    ".dockerignore": "86bf0e8196ef9c74",
-   "app": "41422f4a5a722a8c",
+   "app": "abcdde2aa14b4715",
    "tridem.sh": "cf1bcd445adaf7a2",
-   "# Start": "56b8da8a17a9e956",
+   "# Start": "d8e58988201b59ab",
    "# From other computers": "6bafcace608e35ea"
   }
  },
