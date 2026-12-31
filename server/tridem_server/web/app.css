@@ -95,7 +95,7 @@ details { margin: 0 0 10px; font-size: 14px; color: var(--ink-muted); } summary 
 #state strong { font-weight: 600; color: var(--ink); } #state.live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--brick); flex: none; }
 #box { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border: 1.5px solid var(--brick); border-radius: 18px; padding: 8px 8px 8px 16px; background: var(--surface); }
 #box:has(#text:focus) { box-shadow: 0 0 0 1px var(--brick); } #box.over { background: var(--selected); }
-#text { flex: 1 1 100%; border: 0; background: none; resize: none; outline: none; padding: 6px 0; max-height: 200px; font-size: 15px; line-height: 1.5; } #text::placeholder { color: var(--ink-muted); opacity: 1; }
+#text { flex: 1 1 100%; border: 0; background: none; resize: none; outline: none; padding: 6px 0; max-height: 200px; overflow-y: hidden; font-size: 15px; line-height: 1.5; } #text::placeholder { color: var(--ink-muted); opacity: 1; }
 #add { margin-inline-start: -10px; }
 #box label { color: var(--ink-muted); font-size: 14px; } #effort { border: 0; border-radius: 8px; min-height: 40px; background: var(--surface); color: var(--ink); font-weight: 500; }
 #shots { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0; } #shots:empty { display: none; }

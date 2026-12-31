@@ -364,7 +364,7 @@ function send() {
   for (const s of shots) pictures.put(s.id, s.url);
   shots = []; drawShots(); $('text').value = ''; grow(); save(c); answer(c);
 }
-const grow = () => { const t = $('text'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; drawState(); };
+const grow = () => { const t = $('text'); t.style.height = 'auto'; const all = t.scrollHeight; t.style.height = all + 'px'; t.style.overflowY = all > t.offsetHeight + 1 ? 'auto' : 'hidden'; drawState(); };   // a scroll bar only when the box has stopped growing
 
 let was = 0;
 $('scroll').onscroll = () => {                                     // only going up stops the following: a scroll event can come after the chat has grown
