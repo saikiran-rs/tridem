@@ -33,7 +33,7 @@ See [What you need](#what-you-need) for the memory.
 > It is stable for the RTX 30 series and experimental for the RTX 40 series; the RTX 50 series is not supported.
 > It is a separate project that changes how your driver runs: read its instructions and risks first.
 
-Test machine: Core i9-7920X (12 cores), 96 GB quad-channel DDR4-2133, PCIe 3.0 x16/x16/x8, driver 595, `UD-Q8_K_XL` model file unless noted.
+Test machine: Core i9-7920X (12 cores), 96 GB quad-channel DDR4-3200, PCIe 3.0 x16/x16/x8, driver 595, `UD-Q8_K_XL` model file unless noted.
 How each number was measured is in [docs/benchmarks.md](docs/benchmarks.md).
 
 ## Side by side with Strata

@@ -58,7 +58,7 @@ The experts that do not fit in VRAM live in RAM, locked, and the CPU reads them 
 | 1 card, 2 chats with the full context each, no parking, no pictures (`--gpus 0 --parallel 2 --park-gib 0`) | **48 GiB** | 71.0 tokens/s | 2,157 tokens/s |
 | 2 cards, 8 chats with the full context each, 4 GiB of parking, pictures | 63 GiB | 109.1 tokens/s | 2,718 tokens/s |
 | 3 cards, the same | 67 GiB | 132.1 tokens/s | 3,134 tokens/s |
-| *Older engines (2026-12-21 and 22), which wrote about 10 % slower with two or three cards and 25 % with one, and read half as fast with one:* | | | |
+| *Older engines (2026-12-21 and 22) and slower memory (DDR4-2133), together about 10 % slower at writing with two or three cards and 25 % with one, and half as fast at reading with one:* | | | |
 | 3 cards, 2 chats sharing the context, no parking, no pictures (`--parallel 2 --share-context --park-gib 0`) | **31 GiB** | 113.7 tokens/s | 2,987 tokens/s |
 | 2 cards, the same | **39 GiB** | 89.4 tokens/s | 2,559 tokens/s |
 | 3 cards, default options (4 chats with the full context each, 4 GiB of parking, pictures) | 48 GiB | 118.8 tokens/s | 3,011 tokens/s |
@@ -82,8 +82,8 @@ Without `--share-context` a short chat leaves the unused part of the context's V
 **Measured**, the writing speed is the mean of three long coding answers. So 64 GB is a good size for one or two users with any number of cards and the largest file; 48 GB should do
 with three cards. 32 GB needs a smaller file: `UD-IQ3_XXS` with three cards, `UD-IQ2_XXS` with one or two. Each further chat with its own full context costs about 1.5 GiB for each card (from 4 to 8 chats: 4.6 GiB a chat with three cards, 2.9 GiB with two), and parking costs what you give it.
 
-**Speed of the RAM matters for writing.** We have four channels of DDR4-2133, about 68 GB/s on paper. Two channels of DDR5-5600 give about 90 GB/s and two channels of
-DDR4-3200 about 51 GB/s. So a current desktop with DDR5 should keep up (not tested). A dual-channel DDR4-2666 desktop, about 43 GB/s, wrote 40 to 43 tokens/s with one card (**measured**, see the RTX 3080 above).
+**Speed of the RAM matters for writing.** We have four channels of DDR4-3200, about 102 GB/s on paper and 80 **measured**. Two channels of DDR5-5600 give about 90 GB/s on paper and two channels of
+DDR4-3200 about 51 GB/s. So a current desktop with DDR5 should come close (not tested). A dual-channel DDR4-2666 desktop, about 43 GB/s, wrote 40 to 43 tokens/s with one card (**measured**, see the RTX 3080 above).
 Fill all channels: one DIMM instead of two halves the speed.
 
 ## CPU
