@@ -35,7 +35,6 @@ Then, by what that shows:
       Until then: keep the model on an SSD
 - [ ] App: keep the model files in a Docker volume, if an SSD is slow through a Windows folder as well
 - [ ] App: count what Windows itself needs, in RAM and in VRAM, before it says that a file fits
-- [ ] A finished image to download: the build itself takes a minute or two, but it downloads 5 GB and leaves 18 GB on the disk
 - [ ] App: remove what old builds leave behind. Four builds filled 22 GB; `docker builder prune` frees it
 - [ ] Engine: read the token table from the file as needed. It is unpacked to 1.5 GiB of locked RAM now, though only the rows of the current tokens are read
 
@@ -50,7 +49,8 @@ Done:
 - [x] `tridem.bat` finds a Python that is installed but not on the search path
 - [x] App: settings for 10 GB cards (131,072 tokens of context, used together; prompts read 2,048 tokens at a time), and the 4-bit file in its list
 - [x] App: says exactly how much memory Docker should get and what to write into `.wslconfig`; after "Look again" the suggestion follows
-- [x] App: builds the image again after an update of the folder
+- [x] App: downloads the finished image of a release, 0.9 GB, instead of building it with a 5 GB download and 18 GB on the disk
+- [x] App: after a change to the files it builds the image again
 - [x] Server: when the RAM runs out while the model loads, it says so and stops trying; before, it loaded again and again without a word
 - [x] Engine: ends when a buffer cannot be made at the end of loading; before, it hung and the app said "loading" forever (on Linux too)
 - [x] The app's packages are pinned and install on Windows (Python 3.10 to 3.14; checked by installing them for Windows from Linux)
