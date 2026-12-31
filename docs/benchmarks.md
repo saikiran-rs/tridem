@@ -1,6 +1,6 @@
 # Benchmarks
 
-Machine: 3x RTX 3060 12 GB (PCIe 3.0 x16/x16/x8) with [gpu-unlock](https://github.com/Zagitta/gpu-unlock) 2.0.0, Core i9-7920X, 96 GB DDR4-2133 in four channels.
+Machine: 3x RTX 3060 12 GB (PCIe 3.0 x16/x16/x8) with [gpu-unlock](https://github.com/Zagitta/gpu-unlock) 2.0.0, Core i9-7920X, 96 GB DDR4-3200 in four channels (DDR4-2133 for everything measured before 2026-12-26).
 Model `UD-Q8_K_XL`, `mtp-...-Q8_0`, 262,144 tokens of context, 8 chats at once configured, thinking on, the model's own sampling (temperature 1.0). Engine of 2026-12-28 unless noted; with two and three cards that of 2026-12-29 writes equally fast,
 everything through Tridem's own server over HTTP.
 
