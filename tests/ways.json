@@ -97,5 +97,22 @@
    "# 4. Run": "c043f4a0bcc5fd3b",
    "# Options that matter": "5adc136c08b9f571"
   }
+ },
+ "7": {
+  "way": "Windows",
+  "date": "2026-12-30",
+  "checks": 19,
+  "cards": 1,
+  "file": "NemoChonk-Nano-95B-A7B-Preview-UD-IQ3_XXS.gguf",
+  "with": {
+   "engine": "3c8ce316a1eacd90",
+   "server": "44fb82acf43abeea",
+   "docker": "ae267ae7644e6885",
+   ".dockerignore": "86bf0e8196ef9c74",
+   "app": "abcdde2aa14b4715",
+   "tridem.bat": "b609f83422a4a272",
+   "docs/windows.md": "cff4b1d6650a870c",
+   "# Windows": "00a090665540ed51"
+  }
  }
 }
