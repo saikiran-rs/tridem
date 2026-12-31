@@ -20,8 +20,8 @@ IMAGE = ["docker", ".dockerignore"]
 APP = ["app", "tridem.sh"]
 WAYS = {                                                        # number: (name, what it depends on ("# ..." is a README section), what to do)
     "1": ("terminal app, all cards", ENGINE + IMAGE + APP + ["# What you need", "# Start", "# The chat page"],
-          "./tridem.sh, the suggested settings, Start. Let it build and download. Try the chat page, the log, the settings and back, stop and start."),
-    "2": ("by hand with Docker, all cards", ENGINE + IMAGE + ["# What you need", "# 1. Get the code", "# 2. Get the model", "# 3. Build", "# 4. Run", "# 5. Test", "# 6. Connect an agent or an app", "# Logs, stopping and errors"],
+          "./tridem.sh, the suggested settings, Start. Let it download. Try the chat page, the log, the settings and back, stop and start."),
+    "2": ("by hand with Docker, all cards", ENGINE + IMAGE + ["# What you need", "# 1. Get the code", "# 2. Get the model", "# 3. Get the image", "# 4. Run", "# 5. Test", "# 6. Connect an agent or an app", "# Logs, stopping and errors"],
           "Steps 1 to 6 of \"Start by hand\", with one of the agents of step 6. Then the commands and the error messages of \"Logs, stopping and errors\"."),
     "3": ("by hand, one card, from other computers", ENGINE + IMAGE + ["# 4. Run", "# From other computers"],
           "docker/run.sh with --gpus 0 --parallel 2 --park-gib 0. Then --host 0.0.0.0 with a key and without one, each time asked from a second computer."),

@@ -137,8 +137,9 @@ class Way(unittest.TestCase):
         text, = commands("2. Get the model"); self.assertIn("UD-Q8_K_XL/*", text); self.sh(text.replace("UD-Q8_K_XL/*", pattern) if pattern else text, self.repo)
         return sorted(p.relative_to(self.repo / "models").as_posix() for p in (self.repo / "models").rglob("*") if p.is_file())
 
-    def build(self):
-        text, = commands("3. Build"); self.sh(text, self.repo)
+    def build(self, own: bool = False):
+        """Step 3: the finished image, or one's own"""
+        finished, build = commands("3. Get the image"); self.sh(build if own else finished, self.repo, FINISHED="0123")
 
 
 class Way2ByHand(Way):
@@ -146,7 +147,7 @@ class Way2ByHand(Way):
     def test_every_command(self):
         self.clone(); self.sh("docker/run.sh -m models", self.repo, ok=False)
         want = [p.path for p in (*plans.MODELS[0].parts, plans.DRAFTER, plans.PICTURES)]; self.assertEqual(self.model(), sorted(want))
-        start = commands("4. Run")[0]; self.assertIn("the image is not built yet", self.sh(start, self.repo, ok=False)); self.build()
+        start = commands("4. Run")[0]; self.assertIn("there is no Tridem image yet", self.sh(start, self.repo, ok=False)); self.build()
         said = self.sh(start, self.repo); self.assertIn("http://127.0.0.1:%d/v1" % self.port, said); self.assertNotIn("warning", said); self.ready()
         curl, = commands("5. Test"); d = json.loads(self.sh(curl.replace("curl ", "curl -s ", 1))); self.assertEqual(d["choices"][0]["message"]["content"], "Hello from Tridem")
         e = self.engine(); self.assertTrue(e[e.index("-m") + 1].endswith(want[0])); self.assertTrue(e[e.index("--mtp") + 1].endswith(want[2])); self.assertTrue(e[e.index("--mmproj") + 1].endswith(want[3]))
@@ -163,7 +164,7 @@ class Way2ByHand(Way):
 
     def test_every_model_file(self):
         """each pattern of the table fetches the model, the drafter and the picture file, and nothing else"""
-        self.clone(); rows = [r[1].strip("`") for r in table("2. Get the model", "File")] + re.findall(r"`(\*UD-IQ2_XXS\.gguf)`", section("2. Get the model"))[:1]; self.assertEqual(len(rows), 5); self.build()
+        self.clone(); rows = [r[1].strip("`") for r in table("2. Get the model", "File")] + re.findall(r"`(\*UD-IQ2_XXS\.gguf)`", section("2. Get the model"))[:1]; self.assertEqual(len(rows), 5); self.build(own=True)
         for pattern in rows:
             files = self.model(pattern); key = re.search(r"UD-\w+", pattern)[0]; self.assertTrue(any(key in f for f in files), pattern); self.assertEqual([f for f in files if key not in f], sorted([plans.DRAFTER.path, plans.PICTURES.path])); shutil.rmtree(self.repo / "models")
 
@@ -276,6 +277,9 @@ class App(Way, unittest.IsolatedAsyncioTestCase):
         self.assertEqual(s.plan.model, key); await p.press("ctrl+s"); await self.until(p, lambda: isinstance(app.screen, screens.Monitor) and "ready" in self.top(app), "a running Tridem: " + self.top(app))
         self.assertEqual((folder / plans.DRAFTER.path).read_bytes(), self.DATA); self.assertEqual(runner.image_state(), "ready")
 
+    def image_came_by(self) -> str:
+        return json.loads((self.docker_dir / "state.json").read_text())["how"]
+
     @staticmethod
     def top(app) -> str:
         return str(app.screen.query_one("#top", Static).render()) if app.screen.query("#top") else ""
@@ -286,7 +290,7 @@ class Way1App(App):
     async def test_first_screen_to_an_answer_and_stop(self):
         app = screens.Tridem()
         async with app.run_test(size=(120, 44)) as p:
-            await self.begin(p, app, "UD-Q8_K_XL"); self.assertIn("http://127.0.0.1:%d/v1" % self.port, self.top(app)); await asyncio.to_thread(self.answers); e = self.engine(); self.assertEqual(e[e.index("--cards") + 1], "0,1,2"); self.assertIn("--mtp", e); self.assertIn("--mmproj", e)
+            os.environ["FINISHED"] = runner.sources(); await self.begin(p, app, "UD-Q8_K_XL"); self.assertEqual(self.image_came_by(), "pull"); self.assertIn("http://127.0.0.1:%d/v1" % self.port, self.top(app)); await asyncio.to_thread(self.answers); e = self.engine(); self.assertEqual(e[e.index("--cards") + 1], "0,1,2"); self.assertIn("--mtp", e); self.assertIn("--mmproj", e)
             await p.press("s"); await p.pause(.1); await p.press("y"); await self.until(p, lambda: isinstance(app.screen, screens.Setup) and not app.screen.filling and app.screen.machine.cards, "setup after stopping"); self.assertEqual(runner.container(), "")
 
 
@@ -295,7 +299,7 @@ class Way5AppSomeCardsAndNetwork(App):
     async def test_key_and_connect(self):
         app = screens.Tridem()
         async with app.run_test(size=(120, 44)) as p:
-            await self.begin(p, app, "UD-IQ3_XXS", network="key"); e = self.engine(); self.assertEqual(e[e.index("--cards") + 1], "0,1"); key = plans.load().key; self.assertGreater(len(key), 20); self.assertNotIn(key, self.top(app))
+            os.environ["FINISHED"] = "another"; await self.begin(p, app, "UD-IQ3_XXS", network="key"); self.assertEqual(self.image_came_by(), "build"); e = self.engine(); self.assertEqual(e[e.index("--cards") + 1], "0,1"); key = plans.load().key; self.assertGreater(len(key), 20); self.assertNotIn(key, self.top(app))
             self.assertEqual(json.loads((self.docker_dir / "state.json").read_text())["host"], "0.0.0.0"); self.assertEqual((await asyncio.to_thread(self.get, "/v1/models"))[0], 401); await asyncio.to_thread(self.answers, key)
             await p.press("k"); await self.until(p, lambda: key in self.top(app), "the key")
         other = screens.Tridem(runner.Server("http://127.0.0.1:%d" % self.port, key))                  # ./tridem.sh --connect on another computer

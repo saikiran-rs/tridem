@@ -94,7 +94,7 @@ class Run(unittest.TestCase):
         """the reason in plain words, Docker's own line below it, and nothing left behind that blocks the next try"""
         tail = "\n\nRun 'docker run --help' for more information"
         for said, want in (("docker: Error response from daemon: failed to bind host port 127.0.0.1:9000/tcp: address already in use", "another program uses port 9000"), ("Bind for 0.0.0.0:9000 failed: port is already allocated", "another program uses port 9000"),
-                           ('docker: Error response from daemon: could not select device driver "" with capabilities: [[gpu]]', "container toolkit"), ("Unable to find image 'tridem:latest' locally\ndocker: Error response from daemon: pull access denied", "docker build -f docker/Dockerfile"),
+                           ('docker: Error response from daemon: could not select device driver "" with capabilities: [[gpu]]', "container toolkit"), ("Unable to find image 'tridem:latest' locally\ndocker: Error response from daemon: pull access denied", "docker pull ghcr.io/saikiran-rs/tridem && docker tag ghcr.io/saikiran-rs/tridem tridem"),
                            ("permission denied while trying to connect to the docker API at unix:///var/run/docker.sock", "usermod -aG docker $USER"), ("something new", "could not start Tridem")):
             p, a = self.run_sh("-m", "my models", "--port", "9000", REFUSE=said + tail)
             self.assertEqual((p.returncode, p.stdout), (1, ""), said); self.assertIn(want, p.stderr); self.assertIn("Docker says: " + said.splitlines()[-1], p.stderr); self.assertNotIn("--help", p.stderr)

@@ -79,7 +79,14 @@ def build():
             (ctx / src).exists() or fail("COPY failed: file not found: " + src)
             rules[0] != "*" or "!" + src.split("/")[0] in rules or fail("COPY failed: %s is excluded by .dockerignore" % src)
     rules[0] == "*" and "!models" not in rules or fail("the models folder would be copied to Docker")
-    label = [x.split("=", 1)[1] for x in A if x.startswith("tridem.sources=")]; print("Successfully tagged " + A[A.index("-t") + 1]); state["image"] = (label or [""])[0] or "none"; save()
+    label = [x.split("=", 1)[1] for x in A if x.startswith("tridem.sources=")]; print("Successfully tagged " + A[A.index("-t") + 1]); state.update(image=(label or [""])[0] or "none", how="build"); save()
+
+
+def pull():
+    """The finished image: published for the files in $FINISHED (a fingerprint), so its other names are not there"""
+    ref, _, tag = A[-1].partition(":"); ref == "ghcr.io/saikiran-rs/tridem" or fail("pull access denied for " + A[-1])
+    there = os.environ.get("FINISHED", ""); there and tag in ("", "latest", "sources-" + there) or fail("manifest unknown")
+    if A[0] == "pull": state.update(pulled=there, how="pull"); print("Status: Downloaded newer image for " + A[-1]); save()
 
 
 c, name = A[0], A[-1]
@@ -87,6 +94,8 @@ if state["status"] == "running" and not alive():
     state["status"] = "exited"
 if c == "build": build()
 elif c == "run": run()
+elif c == "pull" or A[:2] == ["manifest", "inspect"]: pull()
+elif c == "tag": state.get("pulled") and A[1].startswith("ghcr.io/saikiran-rs/tridem") and A[2] == "tridem" or fail("No such image: " + A[1]); state["image"] = state["pulled"]; save()
 elif c == "info": print(json.dumps({"ServerVersion": "29", "OSType": "linux", "NCPU": 12, "MemTotal": 64 << 30, "Runtimes": {"nvidia": {}, "runc": {}}, "OperatingSystem": "Linux"}))
 elif c == "image": state["image"] or fail("No such image"); print("" if state["image"] == "none" else state["image"])
 elif c == "stats": print("1GiB / 64GiB")

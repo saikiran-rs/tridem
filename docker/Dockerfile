@@ -1,5 +1,6 @@
 # Tridem in one image: both CPU builds of the engine and the server.
 #   docker build -f docker/Dockerfile -t tridem .
+# .github/workflows/image.yml publishes it for every release, so what it holds from others must come with its license.
 # Both base images are named by their exact content (@sha256), so a build gets what was tested.  To update: change tag and checksum together
 # (docker pull IMAGE:TAG prints it) and run the tests.
 ARG CUDA=13.4.3-devel-ubuntu24.04@sha256:5626a7d0ecafe3e7c115a452f6b05f20f214f8509346196a7835b205dc5b7fd9
@@ -20,6 +21,8 @@ RUN pip install --no-cache-dir --root-user-action ignore --require-hashes --only
 COPY --from=build /src/engine/tridem-engine.avx512 /src/engine/tridem-engine.avx2 /opt/tridem/engine/
 COPY server/tridem_server /opt/tridem/server/tridem_server
 COPY server/expert-profile.txt LICENSE NOTICE /opt/tridem/
+# NVIDIA's license, with the notices of others in it, for the CUDA runtime and cuBLAS that are linked into the engine
+COPY --from=build /usr/share/doc/libcublas-dev-13-4/copyright /opt/tridem/CUDA-LICENSE
 # the only thing kept between runs: the lifetime token counts (a volume here keeps them)
 RUN install -d -o tridem -g tridem /data
 ENV PYTHONPATH=/opt/tridem/server PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1

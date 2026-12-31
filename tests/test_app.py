@@ -104,10 +104,10 @@ class Space(unittest.TestCase):
         d, old, G = TMP / "space", runner.shutil, 10**9; d.mkdir(); part = replace(plans.DRAFTER, path="x.gguf", size=40 * G); free = [50 * G]
         class Disk: disk_usage = staticmethod(lambda p: type("U", (), {"free": free[0]}))
         try:
-            runner.shutil = Disk; self.assertEqual(runner.no_space(d / "not/yet", [part], False), []); free[0] = 39 * G; t, = runner.no_space(d / "not/yet", [part], False); self.assertIn("40 GB needed", t); self.assertIn("39 GB free", t); self.assertIn("smaller file", t)
+            runner.shutil = Disk; self.assertEqual(runner.no_space(d / "not/yet", [part], 0), []); free[0] = 39 * G; t, = runner.no_space(d / "not/yet", [part], 0); self.assertIn("40 GB needed", t); self.assertIn("39 GB free", t); self.assertIn("smaller file", t)
             with open(d / "x.gguf.part", "wb") as f: f.truncate(5 * G)
-            self.assertEqual(runner.no_space(d, [part], False), []); free[0] = 13 * G; self.assertEqual(runner.no_space(d, [], False), [])
-            if Path("/var/lib/docker").exists(): self.assertIn("image", runner.no_space(d, [], True)[0])
+            self.assertEqual(runner.no_space(d, [part], 0), []); free[0] = 13 * G; self.assertEqual(runner.no_space(d, [], 0), [])
+            if Path("/var/lib/docker").exists(): self.assertIn("image", runner.no_space(d, [], runner.IMAGE_SPACE)[0]); self.assertEqual(runner.no_space(d, [], runner.FINISHED_SPACE), [])
         finally: runner.shutil = old
 
 class Image(unittest.TestCase):
@@ -120,6 +120,24 @@ class Image(unittest.TestCase):
             (d / "server/tridem_server/__pycache__").mkdir(); (d / "server/tridem_server/__pycache__/x.pyc").write_text("x"); self.assertEqual(runner.image_state(), "ready")
             (d / "server/tridem_server/app.py").write_text("new"); self.assertEqual(runner.image_state(), "old"); runner.run = lambda *a, **k: subprocess.CompletedProcess(a, 1, "", ""); self.assertEqual(runner.image_state(), "missing")
         finally: runner.ROOT, runner.run = old
+
+    def test_the_same_fingerprint_on_windows(self):
+        """Windows sorts paths without looking at capital letters; its app must still find the image that Linux made"""
+        class AsOnWindows(type(ROOT)): __lt__ = lambda self, other: str(self).lower() < str(other).lower()
+        old, here = runner.ROOT, runner.sources()
+        try: runner.ROOT = AsOnWindows(ROOT); self.assertEqual(sorted(runner.ROOT / x for x in ("LICENSE", "engine"))[0].name, "engine"); self.assertEqual(runner.sources(), here)
+        finally: runner.ROOT = old
+
+    def test_a_finished_one(self):
+        """only the image made from exactly these files is taken, and what came is looked at"""
+        old, seen, there, label = (runner.run, runner._docker), [], [1], [""]
+        def run(*a, **k): seen.append(a); return subprocess.CompletedProcess(a, there[0] if a[1] == "manifest" else 0, label[0] + "\n", "")
+        try:
+            runner.run, runner._docker = run, lambda command, *a: seen.append(tuple(command)); self.assertEqual(runner.finished_image(), ""); there[0] = 0; name = runner.finished_image()
+            self.assertEqual(name, "ghcr.io/saikiran-rs/tridem:sources-" + runner.sources()); self.assertEqual(seen[-1], ("docker", "manifest", "inspect", name)); label[0] = "other files"
+            with self.assertRaisesRegex(runner.Failed, "made from other files"): runner.download(name, print, threading.Event())
+            label[0] = runner.sources(); runner.download(name, print, threading.Event()); self.assertIn(("pull", name), seen); self.assertIn(("docker", "tag", name, runner.IMAGE), seen)
+        finally: runner.run, runner._docker = old
 
 class Remove(unittest.TestCase):
     def test_docker_gives_up_first(self):
@@ -139,7 +157,7 @@ class Refused(unittest.TestCase):
 
 class Screens(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.calls, self.state = [], ""; self.old = {k: getattr(runner, k) for k in ("run", "image_state", "container", "log", "start", "stop", "no_space")}; runner.no_space = lambda *a: []; self.look = pc.look; pc.look = lambda: computer()
+        self.calls, self.state = [], ""; self.old = {k: getattr(runner, k) for k in ("run", "image_state", "finished_image", "container", "log", "start", "stop", "no_space")}; runner.no_space = lambda *a: []; self.look = pc.look; pc.look = lambda: computer()
         runner.image_state = lambda: "ready"; runner.container = lambda: self.state; runner.log = lambda n=0: ["INFO loading", "ERR something"]
         def start(plan, machine): self.calls.append(("start", plan.model, plan.cards)); self.state = "running"
         def stop(): self.calls.append(("stop",)); self.state = ""
@@ -201,7 +219,7 @@ class Screens(unittest.IsolatedAsyncioTestCase):
                 async with app.run_test(size=(120, 44)) as p:
                     await self.until(p, lambda: isinstance(app.screen, screens.Setup) and not app.screen.filling, "setup"); close = app._replace_screen
                     async def closes(screen): await screen.remove_children(); closing.set(); await asyncio.sleep(.2); return await close(screen)
-                    runner.Server.status, pc.look, runner.build, runner.image_state = late(old[0]), late(computer), late(lambda say, stopping: say("still building")), lambda: "missing"
+                    runner.Server.status, pc.look, runner.build, runner.image_state, runner.finished_image = late(old[0]), late(computer), late(lambda say, stopping: say("still building")), lambda: "missing", lambda: ""
                     try:
                         app.switch_screen(make()); await self.until(p, waiting.is_set, "at work"); app._replace_screen = closes; pc.look = computer; app.switch_screen(screens.Setup()); await self.until(p, closing.is_set, "closing"); await p.pause(.4)
                         self.assertIsInstance(app.screen, screens.Setup)

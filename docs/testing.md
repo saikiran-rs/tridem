@@ -40,3 +40,10 @@ For each way that is due:
 A downloaded model file can be kept and put into the folder once the download has started; the program checks it like a fresh one.
 
 Speed is a separate matter: `tests/bench.py` measures it, see [results](results/README.md).
+
+## A release
+
+1. The pull request for it sets the new number in `server/tridem_server/__init__.py`. All ways are tested with it.
+2. The tag, for example `v0.1.1`, starts `.github/workflows/image.yml`. It builds the image on GitHub and publishes it as `ghcr.io/saikiran-rs/tridem` with three names: the number, `latest` and `sources-...`, the fingerprint of the files it was made from.
+   The terminal app looks for the last one, so it never takes an image of other files; without one it builds the image itself.
+3. Start Tridem once with the published image and run `tests/live.py`. Then publish the release.

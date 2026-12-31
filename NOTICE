@@ -26,5 +26,9 @@ The chat page's fonts (server/tridem_server/web/fonts) are unchanged files of In
 (https://github.com/rsms/inter), and JetBrains Mono 2.304, Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono),
 both under the SIL Open Font License 1.1; the license texts are beside the files.
 
+The Docker image also holds parts of the NVIDIA CUDA Toolkit (the CUDA runtime, cuBLAS and libculibos, linked into the engine). They are not under the
+MIT License: NVIDIA's terms and the notices of the authors named there are in the image as /opt/tridem/CUDA-LICENSE and at https://docs.nvidia.com/cuda/eula/.
+The licenses of the Debian and Python packages in the image are in /usr/share/doc and beside each Python package.
+
 The model is not part of this repository and has its own license (Mistral 5 ecosystem open weight license):
 https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview
