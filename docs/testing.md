@@ -20,6 +20,7 @@ export TRIDEM_TEST_GGUF=model.gguf                 # any model file, or only its
 ~/tridem-tests/bin/python tests/test_app.py        # the terminal app
 ~/tridem-tests/bin/python tests/test_server.py     # the server
 ~/tridem-tests/bin/python tests/test_run.py        # docker/run.sh
+~/tridem-tests/bin/python tests/test_bench.py      # the speed test and the results in docs/results
 ```
 
 `test_ways.py` takes the commands out of the README and runs them as they stand, from `git clone` to an answer. Stand-ins take the place of Docker, the engine, Hugging Face and the cards, so a wrong command, a renamed option, a wrong file pattern or a missing file fails here.
@@ -38,4 +39,4 @@ For each way that is due:
 
 A downloaded model file can be kept and put into the folder once the download has started; the program checks it like a fresh one.
 
-Speed is a separate matter, see [benchmarks.md](benchmarks.md).
+Speed is a separate matter: `tests/bench.py` measures it, see [results](results/README.md).

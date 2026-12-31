@@ -20,6 +20,8 @@ import urllib.request
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 
+from bench import text
+
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("url", nargs="?", default="http://127.0.0.1:8080"); ap.add_argument("--out"); ap.add_argument("--seed", type=int, default=1)
 o = ap.parse_args()
@@ -44,17 +46,6 @@ def picture(number: str, w: int, h: int, shade: int) -> dict:
     chunk = lambda name, data: struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data))
     png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(b"".join(rows), 1)) + chunk(b"IEND", b"")
     return {"type": "image_url", "image_url": {"url": "data:image/png;base64," + base64.b64encode(png).decode()}}
-
-
-def text(tokens: int, seed: int):
-    """An inventory of about that many tokens with three codes hidden at 10, 50 and 90 percent -> (question, codes)"""
-    r = random.Random(seed); n = int(tokens / 24.7); pick = lambda s: r.choice(s.split())
-    lines = ["Entry %d: a %s %s in the %s, bought in %d for %d dollars, condition %s." % (i, pick("copper wooden small heavy blue old plain round spare narrow"), pick("kettle ladder lantern wheel basket mirror hammer saddle barrel cabinet"),
-             pick("cellar attic garage pantry workshop office barn hallway"), r.randint(1950, 2020), r.randint(3, 900), pick("good fair poor")) for i in range(n)]
-    codes = [str(r.randint(10000, 99999)) for _ in range(3)]
-    for name, code, part in zip(("north gate", "boat house", "bell tower"), codes, (.1, .5, .9)):
-        lines[int(n * part)] += " Note: the code of the %s is %s." % (name, code)
-    return "This is an inventory list.\n" + "\n".join(lines) + "\n\nQuestion: what are the codes of the north gate, the boat house and the bell tower? Answer with the three codes only.", codes
 
 
 def get(path: str, head=HEAD):

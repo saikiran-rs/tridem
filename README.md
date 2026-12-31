@@ -69,6 +69,8 @@ Tridem is for computers whose cards are each too small for the model. It adds up
 | A Windows gaming PC: RTX 3080 10 GB, Ryzen 5 5600X, 64 GB of RAM | 40 to 43 tokens/s average, 55 to 59 at its best, with the 4-bit file; 21 and 28 with the 3-bit file | measured through the app and Docker Desktop; see [Windows](#windows) |
 | Different NVIDIA cards together, such as an RTX 3060 and a 4070 | should run; the slowest card sets the pace, the smallest one the memory | never tried |
 
+[Speeds on different computers](docs/results/README.md) has measured results, and one command to add yours.
+
 ## What you need
 
 - **Cards:** NVIDIA RTX 30, 40 or 50 series. One card, or two to four equal ones. 12 GB each or more is best; 10 GB and 8 GB cards work with [limits](#limits). See [docs/hardware.md](docs/hardware.md).
@@ -384,7 +386,7 @@ Coming soon: **Qwen models**. Qwen4-35B-A3B comes first, then Qwen3.8-Flash-Next
 
 ## Changing Tridem
 
-Reports, ideas and code are welcome: [CONTRIBUTING.md](CONTRIBUTING.md). Security problems: [SECURITY.md](SECURITY.md).
+Reports, speeds, ideas and code are welcome: [CONTRIBUTING.md](CONTRIBUTING.md), and [AGENTS.md](AGENTS.md) for coding agents. Security problems: [SECURITY.md](SECURITY.md).
 
 [docs/testing.md](docs/testing.md) says which tests a change needs. `python tests/ways.py` lists the ways to run Tridem and which of them have to be tested again.
 

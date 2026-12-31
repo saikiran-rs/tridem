@@ -4,7 +4,7 @@ Thank you for helping. You do not have to write code for it.
 
 ## Without code
 
-- **Tell us how it runs on your computer.** We measured only a few machines. Speeds from RTX 40 and 50 cards, real 8 GB cards, four cards and Windows help most: [hardware report](https://github.com/saikiran-rs/tridem/issues/new?template=hardware.yml).
+- **Measure your computer.** We have only a few machines. Speeds from RTX 40 and 50 cards, real 8 GB cards, four cards and Windows help most. One command does it: [docs/results](docs/results/README.md#measure-your-computer).
 - **Something in the README did not work?** That is a bug, also when you found a way around it: [bug report](https://github.com/saikiran-rs/tridem/issues/new?template=bug.yml).
 - **A security problem** goes to a [private report](SECURITY.md), not into an issue.
 
@@ -19,9 +19,24 @@ For anything bigger than a small fix, open an issue first, so that nobody does t
 
 `main` changes only through pull requests, and a maintainer merges them.
 
-### Speed
+### Share your speeds
 
-A change that should make Tridem faster needs numbers from before and after: same computer, same model file, same prompts, several runs in turn. Say how you measured. [docs/benchmarks.md](docs/benchmarks.md) shows how we do it.
+A pull request with a result holds two files: the one that `tests/bench.py` wrote and the table. [docs/results](docs/results/README.md#share-it) has the steps. Keep it apart from changes to the code. The quick tests check the file.
+
+### Make it faster
+
+A change that should make Tridem faster needs runs from before and after, on the same computer with the same model file and options. Take at least two of each, in turn: before, after, after, before.
+
+```bash
+python3 tests/bench.py --out before        # with the old version running; then --out after with the new one
+python3 tests/bench.py compare --before before/*.json --after after/*.json
+```
+
+Put the table it prints into the pull request, also when a part became slower.
+
+### With a coding agent
+
+Agents are welcome, and [AGENTS.md](AGENTS.md) is written for them. You open the pull request, so read every line of it first and be ready to explain it. Numbers and test results come from runs that took place.
 
 ### Code from elsewhere
 
