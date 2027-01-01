@@ -26,6 +26,7 @@ See [What you need](#what-you-need) for the memory.
 | With **one** RTX 3060, 4-bit file (48 GiB of RAM) | **73 tokens/s average, ~98 at its best**; reading ~2,100 |
 | With **one** RTX 3060, 3-bit file (38 GiB of RAM) | **72 tokens/s average, ~94 at its best**; reading ~1,500 |
 | With **one** RTX 3060, 2-bit file (**25 GiB of RAM**) | **86 tokens/s average, ~107 at its best**; reading ~1,680 |
+| Writing in a long chat, **one** RTX 3060, 8-bit file | **61 tokens/s average, ~66 at its best** with 98K tokens in the chat; 55 and ~61 with 193K |
 
 > **These numbers were measured with [gpu-unlock](https://github.com/Zagitta/gpu-unlock) installed.** It is a kernel module that gives GeForce
 > cards back the full speed of one kind of matrix multiplication (FP16 in, FP32 sums), which Tridem uses to read prompts. On our cards it raised
@@ -38,20 +39,23 @@ How each number was measured is in [docs/benchmarks.md](docs/benchmarks.md).
 
 ## Side by side with Strata
 
-[Strata](https://github.com/Niko1221/Strata) is the other engine made for this kind of model on small cards. We ran its release 0.2.44, unchanged, on the same machine with **one RTX 3060**, gpu-unlock included.
-Both engines got the same requests with the same seeds, each with the model files recommended for it.
+[Strata](https://github.com/Niko1221/Strata) is the other engine made for this kind of model on small cards. We ran its release 0.2.48, unchanged, on the same machine with **one RTX 3060**, gpu-unlock included.
+Both engines got the same requests. With 8 bits both ran the same file, Unsloth's `UD-Q8_K_XL`; with 4, 3 and 2 bits each ran the files recommended for it. These are the numbers we observed; Strata was measured on December 31, 2026.
 
-| One RTX 3060 | | Strata 0.2.44 | Tridem | |
-|---|---|---:|---:|---:|
-| 4-bit | Writing, average / at its best (tokens/s) | 61.5 / 83 | **73.0 / 98** | +19 / +17 % |
-| | Reading a 16K / 93K prompt (tokens/s) | 1,601 / 1,475 | **2,157 / 1,953** | +35 / +32 % |
-| | RAM used after the tests | **46.8 GiB** | 48.2 GiB | |
-| 3-bit | Writing, average / at its best (tokens/s) | 50.4 / 65 | **72.3 / 94** | +43 / +44 % |
-| | Reading a 16K / 93K prompt (tokens/s) | 1,065 / 1,015 | **1,539 / 1,426** | +45 / +40 % |
-| | RAM used after the tests | 43.3 GiB | **38.5 GiB** | |
-| 2-bit | Writing, average / at its best (tokens/s) | 58.8 / 69 | **86.0 / 107** | +46 / +55 % |
-| | Reading a 16K / 93K prompt (tokens/s) | 1,141 / 1,079 | **1,709 / 1,570** | +50 / +46 % |
-| | RAM used after the tests | 30.3 GiB | **24.5 GiB** | |
+| One RTX 3060 | | Strata 0.2.48 | Tridem |
+|---|---|---:|---:|
+| 8-bit | Writing, average / at its best (tokens/s) | 33.5 / 34 | **71.0 / 90** |
+| | Reading a 16K / 93K prompt (tokens/s) | 1,224 / 699 | **2,157 / 1,948** |
+| | RAM used after the tests | 58.6 GiB | **48.2 GiB** |
+| 4-bit | Writing, average / at its best (tokens/s) | 60.2 / 76 | **73.0 / 98** |
+| | Reading a 16K / 93K prompt (tokens/s) | 1,811 / 1,381 | **2,157 / 1,953** |
+| | RAM used after the tests | **47.5 GiB** | 48.2 GiB |
+| 3-bit | Writing, average / at its best (tokens/s) | 51.8 / 65 | **72.3 / 94** |
+| | Reading a 16K / 93K prompt (tokens/s) | **1,652 / 1,538** | 1,539 / 1,426 |
+| | RAM used after the tests | 40.8 GiB | **38.5 GiB** |
+| 2-bit | Writing, average / at its best (tokens/s) | 61.9 / 71 | **86.0 / 107** |
+| | Reading a 16K / 93K prompt (tokens/s) | 1,622 / 1,524 | **1,709 / 1,570** |
+| | RAM used after the tests | 28.9 GiB | **24.5 GiB** |
 
 **Bold** is the better result. "At its best" is the fastest 5 seconds of each answer, averaged over the answers. Strata ran with and without its drafter; the table shows the better of the two for every speed. We measured speed, not which files answer better. Strata can do things that Tridem
 cannot: it runs other models and AMD cards too. The files, settings and single runs are in [docs/benchmarks.md](docs/benchmarks.md#side-by-side-with-strata).
