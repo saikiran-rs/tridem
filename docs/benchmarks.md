@@ -22,6 +22,18 @@ with two.
 
 The speed depends on the text: repetitive code lets the drafter guess more tokens. The AVX2 build was measured with one card, see [below](#one-card).
 
+## Writing in a long chat
+
+2026-12-31, **one** RTX 3060, `UD-Q8_K_XL`, `--gpus 0 --parallel 2 --park-gib 0`. The chat already holds real Python code of the length shown, then comes one of the three requests from above, two seeds each.
+The first 1,500 tokens of each of the six answers are timed, from the first token on. Tokens/s:
+
+| Tokens in the chat | 0.4K | 4K | 16K | 32K | 63K | 98K | 193K |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Average | 66.7 | 64.9 | 62.9 | 62.1 | 62.5 | 61.4 | 54.8 |
+| Fastest 5 seconds, mean of the answers | 73.1 | 70.6 | 70.0 | 67.8 | 69.1 | 66.3 | 60.7 |
+
+With 98K tokens in the chat it writes 8 % slower than in a new one, with 193K 18 % slower. These averages are lower than those of the whole answers in [One card](#one-card): only the start of each answer counts here.
+
 ## Reading a prompt
 
 Fresh text each time, nothing reused.
@@ -47,47 +59,57 @@ one chat shows less here than in the long answers above. "Each" is the writing s
 
 ## Side by side with Strata
 
-2026-12-29, one RTX 3060 of the machine above (PCIe 3.0 x16), one engine at a time. [Strata](https://github.com/Niko1221/Strata) is release 0.2.44 with its engine 0.1.96, as downloaded, with its default settings, one chat and
-131,072 tokens of context. Tridem ran with `--gpus 0 --parallel 2 --park-gib 0`: two chats with 262,144 tokens each. gpu-unlock was installed for both.
+One RTX 3060 of the machine above (PCIe 3.0 x16), one engine at a time. [Strata](https://github.com/Niko1221/Strata) is release 0.2.48 with its engine 0.1.100, as downloaded, with its default settings, one chat and
+131,072 tokens of context, measured on 2026-12-31. Tridem is the engine of 2026-12-29, which release 0.1.1 contains, with `--gpus 0 --parallel 2 --park-gib 0`: two chats with 262,144 tokens each. gpu-unlock was installed for both.
 
 | | Strata's file | Tridem's file |
 |---|---|---|
+| 8-bit | `UD-Q8_K_XL` by Unsloth | the same |
 | 4-bit | its own Ultra pack, 50.7 GB, with its drafter (1.1 GB) | `UD-Q4_K_XL`, 53 GB |
 | 3-bit | `GSQ-RCO-IQ3_S` by ISTA-DASLab, 40.0 GB, which Strata recommends | `UD-IQ3_XXS`, 41.4 GB |
 | 2-bit | `GSQ-RCO-IQ2_XXS` by ISTA-DASLab, 28.1 GB, which Strata recommends | `UD-IQ2_XXS`, 26.8 GB |
 
-Writing: the three requests from above with thinking level max, whole answers, two seeds each, sampling at temperature 1.0 (Strata adds its own default, min-p 0.005). Tokens/s, first seed / second seed:
+Writing: the three requests from above with thinking level max, whole answers, two seeds each (Tridem's 8-bit answers had two other seeds), sampling at temperature 1.0 (Strata adds its own default, min-p 0.005). Tokens/s, first seed / second seed:
 
 | | snake | flappy | organizer | **Mean** |
 |---|---:|---:|---:|---:|
-| 4-bit: Strata with its drafter | 60.7 / 60.9 | 62.4 / 64.8 | 58.8 / 61.3 | 61.5 |
-| 4-bit: Strata without | 51.4 | 58.1 | 53.3 | 54.3 |
+| 8-bit: Strata with its drafter | 33.5 / 33.4 | 33.5 / 33.3 | 33.5 / 33.5 | 33.5 |
+| 8-bit: Strata without | 33.5 / 33.4 | 33.4 / 33.4 | 33.5 / 33.5 | 33.5 |
+| 8-bit: Tridem | 74.9 / 73.9 | 67.7 / 69.2 | 71.7 / 68.8 | **71.0** |
+| 4-bit: Strata with its drafter | 57.6 / 64.2 | 63.7 / 62.5 | 57.1 / 55.9 | 60.2 |
+| 4-bit: Strata without | 50.4 / 52.8 | 54.1 / 55.0 | 52.9 / 51.7 | 52.8 |
 | 4-bit: Tridem | 75.1 / 72.3 | 71.8 / 75.2 | 70.8 / 73.0 | **73.0** |
-| 3-bit: Strata with its drafter | 48.6 / 50.4 | 53.4 / 50.3 | 49.0 / 48.9 | 50.1 |
-| 3-bit: Strata without | 50.4 | 50.2 | 50.6 | 50.4 |
+| 3-bit: Strata with its drafter | 51.7 / 52.1 | 51.3 / 56.1 | 51.1 / 48.3 | 51.8 |
+| 3-bit: Strata without | 52.2 / 49.6 | 55.4 / 49.9 | 51.2 / 49.5 | 51.3 |
 | 3-bit: Tridem | 72.7 / 75.7 | 72.4 / 70.7 | 72.2 / 70.0 | **72.3** |
-| 2-bit: Strata with its drafter | 55.7 / 58.0 | 59.9 / 57.1 | 56.8 / 57.3 | 57.5 |
-| 2-bit: Strata without | 58.1 / 58.2 | 59.0 / 58.8 | 60.1 / 58.4 | 58.8 |
+| 2-bit: Strata with its drafter | 59.7 / 60.6 | 71.1 / 60.6 | 62.0 / 57.3 | 61.9 |
+| 2-bit: Strata without | 60.8 / 59.6 | 59.4 / 65.4 | 60.4 / 59.7 | 60.9 |
 | 2-bit: Tridem | 84.1 / 83.6 | 91.6 / 88.6 | 84.2 / 83.9 | **86.0** |
 
-The fastest 5 seconds of each answer, averaged over the answers. Strata: 83.2 tokens/s with 4 bits, 64.9 with 3 and 68.7 with 2 with its drafter; 63.1, 61.5 and 68.2 without. Tridem: **97.7**, **93.7** and **106.6**.
-Strata's highest single value was 116.1, in one long 4-bit answer; its other five reached 72 to 81. Tridem's was 112.6, with 2 bits.
+The fastest 5 seconds of each answer, averaged over the answers. Strata: 33.9 tokens/s with 8 bits, 76.2 with 4, 65.4 with 3 and 71.4 with 2 with its drafter; 33.9, 69.5, 62.6 and 67.5 without. Tridem: **90.5**, **97.7**, **93.7** and **106.6**.
 
-Reading fresh text, tokens/s. Every engine found the three facts hidden in the longest prompt:
+Reading fresh text, tokens/s, one run each. Every engine found the three facts hidden in the longest prompt:
 
 | Prompt tokens, about | 4K | 8K | 16K | 32K | 65K | 93K |
 |---|---:|---:|---:|---:|---:|---:|
-| 4-bit: Strata with its drafter | 1,224 | 1,372 | 1,587 | 1,578 | 1,528 | 1,441 |
-| 4-bit: Strata without | 1,301 | 1,393 | 1,601 | 1,592 | 1,541 | 1,475 |
+| 8-bit: Strata with its drafter | 1,298 | 1,223 | 761 | 758 | 702 | 699 |
+| 8-bit: Strata without | 901 | 1,241 | 1,224 | 1,168 | 755 | 688 |
+| 8-bit: Tridem | **2,121** | | **2,157** | | | **1,948** |
+| 4-bit: Strata with its drafter | 1,112 | 1,780 | 1,434 | 1,952 | 1,723 | 1,152 |
+| 4-bit: Strata without | 1,428 | 1,882 | 1,811 | 1,701 | 1,794 | 1,381 |
 | 4-bit: Tridem | **2,162** | **2,228** | **2,157** | **2,096** | **2,006** | **1,953** |
-| 3-bit: Strata with its drafter | 1,066 | 1,058 | 1,065 | 1,060 | 1,042 | 1,015 |
-| 3-bit: Strata without | 992 | 1,058 | 1,061 | 1,054 | 1,034 | 1,005 |
-| 3-bit: Tridem | **1,331** | **1,570** | **1,539** | **1,512** | **1,471** | **1,426** |
-| 2-bit: Strata with its drafter | 1,141 | 1,121 | 1,129 | 1,122 | 1,100 | 1,068 |
-| 2-bit: Strata without | 1,115 | 1,135 | 1,141 | 1,133 | 1,112 | 1,079 |
-| 2-bit: Tridem | **1,587** | **1,745** | **1,709** | **1,672** | **1,620** | **1,570** |
+| 3-bit: Strata with its drafter | 1,497 | 1,505 | 1,640 | 1,587 | 1,566 | 1,468 |
+| 3-bit: Strata without | **1,618** | **1,600** | **1,652** | **1,638** | **1,587** | **1,538** |
+| 3-bit: Tridem | 1,331 | 1,570 | 1,539 | 1,512 | 1,471 | 1,426 |
+| 2-bit: Strata with its drafter | 1,599 | 1,571 | 1,622 | 1,608 | 1,565 | 1,524 |
+| 2-bit: Strata without | **1,664** | 1,634 | 1,593 | 1,583 | 1,546 | 1,511 |
+| 2-bit: Tridem | 1,587 | **1,745** | **1,709** | **1,672** | **1,620** | **1,570** |
 
-- The RAM in the README is what each container used after these tests, for Strata in the setting that wrote faster.
+Writing in a long chat with the same 8-bit file, as [above](#writing-in-a-long-chat) but one seed: Strata wrote 33.8 tokens/s in a new chat and 33.2 with 98K tokens in it (fastest 5 seconds 36.7 and 36.2).
+
+- **Strata with the 8-bit file:** the parts that are not experts stay in 16 bits and take 7.8 GiB of the card, so about 2 GiB are left for experts, and its engine turns drafting off by itself. A third run, with the drafter and the memory limits that Strata sets for its own files, wrote 33.5 tokens/s too.
+  On a card of this size its own 4-bit file is the better choice. It does not open `UD-IQ3_XXS`.
+- The RAM in the README is what each container used after these tests, for Strata in the setting that wrote faster (8-bit: without the drafter, and after the long chats too).
 - The files of the two engines are not the same, so their answers may differ in quality. We did not compare that.
 - Another CPU, RAM or PCIe slot changes the numbers of both engines, because with one card most experts are outside VRAM. Without AVX-512 Tridem is slower with the 2-bit and 3-bit files:
   its AVX2 build wrote 71.2 and 54.7 tokens/s on this machine. Strata was not measured without AVX-512.
