@@ -1648,15 +1648,30 @@ __global__ void __launch_bounds__(128) k_idx_scores_tc_s8(const float* __restric
     }
 }
 
+// Pack each query just once in the register order of ldmatrix.x4 for the A operand.
+// Each warp handles 16 rows of one head, two adjacent half values per register.
+__global__ void k_idx_pack_q(const float* iq, uint4* packed, int T) {
+    const int group = blockIdx.x, h = blockIdx.y, lane = threadIdx.x & 31;
+    const int row = group * 16 + (lane >> 2), kk = threadIdx.x >> 5;
+    const int col = kk * 16 + 2 * (lane & 3);
+    auto pair = [&](int r, int c) {
+        if (r >= T) return 0u;
+        const float* f = iq + ((size_t) r * IDX_H + h) * IDX_D + c;
+        return pack_h2(f[0], f[1]);
+    };
+    packed[((group * IDX_H + h) * (IDX_D / 16) + kk) * 32 + lane] =
+        make_uint4(pair(row, col), pair(row + 8, col), pair(row, col + 8), pair(row + 8, col + 8));
+}
+
 // Indexer scores of a prompt sub-batch on the tensor cores: sc[t][p] = sum_h w[t][h] * relu(q[t][h] . k[p]), p <= pos0 + t.
 // One 64-row x 64-position tile per block (grid ceil(n / 64) x ceil(nr / 64)), 4 warps of 16 rows; fp16 operands, fp32 sums.
-template <bool OPT = false>
+template <bool OPT = false, bool PACK = false>
 __global__ void __launch_bounds__(128) k_idx_scores_tc(const float* __restrict__ iq, const float* __restrict__ iw, int ldw, float wscale,
-                                                       const __half* __restrict__ ic, float* __restrict__ sc, int ld_sc, KvMap km, int nr) {
+                                                       const __half* __restrict__ ic, float* __restrict__ sc, int ld_sc, KvMap km, int nr, const uint4* packed = nullptr) {
     const int pos0 = km.pos0;
     constexpr int LDS = IDX_D + 8;
     __shared__ __align__(16) __half Ks[64][LDS];
-    __shared__ __align__(16) __half Qs[64][LDS];
+    __shared__ __align__(16) __half Qs[PACK ? 1 : 64][LDS];
     __shared__ float ws[64];
     const int t0 = (OPT ? blockIdx.x : blockIdx.y) * 64, p0 = (OPT ? blockIdx.y : blockIdx.x) * 64;
     if (p0 > pos0 + t0 + 63) return;   // above the diagonal for every row of the tile
@@ -1706,20 +1721,23 @@ __global__ void __launch_bounds__(128) k_idx_scores_tc(const float* __restrict__
     for (int a = 0; a < 8; ++a)
 #pragma unroll
         for (int b = 0; b < 4; ++b) score[a][b] = 0.f;
+    if constexpr (PACK) __syncthreads();  // keys are shared by the four warps
     for (int h = 0; h < IDX_H; ++h) {
-        __syncthreads();
-        for (int i = tid; i < 64 * IDX_D / 8; i += 128) {
-            const int r = i >> 4, c = (i & 15) * 8;
-            uint4 v = make_uint4(0, 0, 0, 0);
-            if (t0 + r < nr) {
-                const float4* src = reinterpret_cast<const float4*>(iq + (size_t) (t0 + r) * IDX_H * IDX_D + h * IDX_D + c);
-                const float4 f0 = src[0], f1 = src[1];
-                v = make_uint4(pack_h2(f0.x, f0.y), pack_h2(f0.z, f0.w), pack_h2(f1.x, f1.y), pack_h2(f1.z, f1.w));
+        if constexpr (!PACK) {
+            __syncthreads();
+            for (int i = tid; i < 64 * IDX_D / 8; i += 128) {
+                const int r = i >> 4, c = (i & 15) * 8;
+                uint4 v = make_uint4(0, 0, 0, 0);
+                if (t0 + r < nr) {
+                    const float4* src = reinterpret_cast<const float4*>(iq + (size_t) (t0 + r) * IDX_H * IDX_D + h * IDX_D + c);
+                    const float4 f0 = src[0], f1 = src[1];
+                    v = make_uint4(pack_h2(f0.x, f0.y), pack_h2(f0.z, f0.w), pack_h2(f1.x, f1.y), pack_h2(f1.z, f1.w));
+                }
+                *reinterpret_cast<uint4*>(&Qs[r][c]) = v;
             }
-            *reinterpret_cast<uint4*>(&Qs[r][c]) = v;
+            if (tid < 64) ws[tid] = t0 + tid < nr ? iw[(size_t) (t0 + tid) * ldw + h] * wscale : 0.f;
+            __syncthreads();
         }
-        if (tid < 64) ws[tid] = t0 + tid < nr ? iw[(size_t) (t0 + tid) * ldw + h] * wscale : 0.f;
-        __syncthreads();
         float acc[8][4];
 #pragma unroll
         for (int a = 0; a < 8; ++a)
@@ -1728,7 +1746,12 @@ __global__ void __launch_bounds__(128) k_idx_scores_tc(const float* __restrict__
 #pragma unroll
         for (int kk = 0; kk < IDX_D / 16; ++kk) {
             uint32_t a[4];
-            ldsm_x4(a, &Qs[warp * 16 + (lane & 15)][kk * 16 + (lane >> 4) * 8]);
+            if constexpr (PACK) {
+                const int group = t0 / 16 + warp;
+                const uint4 v = group * 16 < nr ? packed[((group * IDX_H + h) * (IDX_D / 16) + kk) * 32 + lane]
+                                                : make_uint4(0, 0, 0, 0);
+                a[0] = v.x; a[1] = v.y; a[2] = v.z; a[3] = v.w;
+            } else ldsm_x4(a, &Qs[warp * 16 + (lane & 15)][kk * 16 + (lane >> 4) * 8]);
 #pragma unroll
             for (int np = 0; np < 4; ++np) {
                 uint32_t r[4];
@@ -1738,7 +1761,9 @@ __global__ void __launch_bounds__(128) k_idx_scores_tc(const float* __restrict__
                 mma_f16(acc[2 * np + 1], a, b1);
             }
         }
-        const float w0 = ws[warp * 16 + (lane >> 2)], w1 = ws[warp * 16 + (lane >> 2) + 8];
+        const int r = warp * 16 + (lane >> 2);
+        const float w0 = PACK ? (t0+r < nr ? iw[(size_t)(t0+r)*ldw+h] * wscale : 0.f) : ws[r];
+        const float w1 = PACK ? (t0+r+8 < nr ? iw[(size_t)(t0+r+8)*ldw+h] * wscale : 0.f) : ws[r+8];
 #pragma unroll
         for (int nt = 0; nt < 8; ++nt) {
             score[nt][0] += fmaxf(acc[nt][0], 0.f) * w0;

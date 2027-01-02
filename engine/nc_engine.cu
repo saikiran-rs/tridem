@@ -520,7 +520,9 @@ static void idx_topk_run(Card& c, cudaStream_t s, const float* sc, int ld_sc, in
     static const int mb_min = std::getenv("NC_TOPK_MB_MIN") ? std::atoi(std::getenv("NC_TOPK_MB_MIN")) : 8192;
     static const bool topk_3pass = !std::getenv("NC_TOPK_3PASS") || std::atoi(std::getenv("NC_TOPK_3PASS")) != 0;
     if (!old_idx && n_last >= mb_min && T >= 1 && T <= c.tk_rows && c.tk_hist && (ld_sc & 3) == 0) {
-        const int gx = std::max(1, std::min(64, (n_last + 1023) / 1024));
+        // Prompt batches already supply many independent rows. Reuse each histogram for more scores.
+        const int span = T >= 32 ? 4096 : 1024;
+        const int gx = std::max(1, std::min(64, (n_last + span - 1) / span));
         const dim3 g(gx, (unsigned) T);
         if (topk_3pass && n_last >= 32768) {
             k_topk_hist_pass3<11><<<g, 256, 0, s>>>(sc, ld_sc, pos0, rpos, c.tk_state, c.tk_hist, 21);
@@ -1938,7 +1940,13 @@ void Engine::forward_impl(const int* tok, int T, int pos0, bool rows, int maxn,
             const int slot = (int) (epA[(size_t) il] % NSLOT);
             Xchg Xd; Xd.buf = xbuf_; Xd.flag = xflag_; Xd.xcap = xcap_;
             const int W = ff == FFN_MOE ? nA : N_EMBD;
-            if (fx) {
+            if (fx && G_ == 3) {
+                if (ff == FFN_MOE)
+                    k_x_three<XW_A, XW_A, true><<<1, XW_A/4, 0, c.st>>>(Xd, slot, c.idx, c.partA, c.sumA, T, epA[(size_t) il]);
+                else
+                    k_x_three<N_EMBD, XW_A, false><<<1, N_EMBD/4, 0, c.st>>>(Xd, slot, c.idx, c.partA, c.sumA, T, epA[(size_t) il]);
+                mark(c, "k_x_get_A");
+            } else if (fx) {
                 k_x_put_get<<<1, 1024, 0, c.st>>>(Xd, slot, G_, c.idx, c.partA, XW_A, c.sumA, XW_A, W, T, N_EMBD, ff == FFN_MOE ? LATENT : 0, epA[(size_t) il]);
                 mark(c, "k_x_get_A");
             } else {
@@ -2003,6 +2011,9 @@ void Engine::forward_impl(const int* tok, int T, int pos0, bool rows, int maxn,
             const int slot = (int) (epB[(size_t) il] % NSLOT);
             Xchg Xd; Xd.buf = xbuf_; Xd.flag = xflag_; Xd.xcap = xcap_;
             if (late) {
+            } else if (fx && G_ == 3) {
+                k_x_three<N_EMBD, N_EMBD, false><<<1, N_EMBD/4, 0, c.st>>>(Xd, slot, c.idx, c.partB, c.sumB, T, epB[(size_t) il]);
+                mark(c, "k_x_get_B");
             } else if (fx) {
                 k_x_put_get<<<1, 1024, 0, c.st>>>(Xd, slot, G_, c.idx, c.partB, N_EMBD, c.sumB, N_EMBD, N_EMBD, T, 0, 0, epB[(size_t) il]);
                 mark(c, "k_x_get_B");

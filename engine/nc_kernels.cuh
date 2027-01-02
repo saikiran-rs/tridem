@@ -1620,6 +1620,39 @@ struct ExpMx4cWork {
     float h_f[MAXT * N_USED * FF_EXP];
 };
 
+// Keep the first occurrence of each expert and the order of its token rows.
+// With up to three rows the picks fit in one warp. The low half of the scan
+// counts unique slots and the high half counts the picks belonging to them.
+__device__ __forceinline__ int mx4c_groups(const int* slot, const int* ids, int T,
+                                            int* slots, int* off, int* picks, int* scratch) {
+    const int total = T * N_USED, tid = threadIdx.x;
+    if (total > 32) return present_picks_grouped(slot, ids, T, slots, off, picks, scratch);
+    if (tid < 32) {
+        const int sl = tid < total ? slot[ids[tid]] : -1;
+        const unsigned peers = __match_any_sync(0xffffffffu, sl);
+        const int first = __ffs(peers) - 1;
+        const bool leader = sl >= 0 && tid == first;
+        const int count = leader ? 1 + (__popc(peers) << 16) : 0;
+        int scan = count;
+        for (int d = 1; d < 32; d <<= 1) {
+            const int v = __shfl_up_sync(0xffffffffu, scan, d);
+            if (tid >= d) scan += v;
+        }
+        const int base = __shfl_sync(0xffffffffu, scan - count, first);
+        if (leader) {
+            slots[base & 65535] = sl;
+            off[base & 65535] = base >> 16;
+        }
+        if (sl >= 0) picks[(base >> 16) + __popc(peers & ((1u << tid) - 1))] = tid;
+        if (tid == 31) {
+            scratch[0] = scan & 65535;
+            off[scan & 65535] = scan >> 16;
+        }
+    }
+    __syncthreads();
+    return scratch[0];
+}
+
 template <bool LDCS = true>
 __global__ void __launch_bounds__(256) k_exp_up_mx4c(const uint8_t* __restrict__ pool, const int* __restrict__ slot,
                                                      const int* __restrict__ ids, const float* __restrict__ wts,
@@ -1631,7 +1664,7 @@ __global__ void __launch_bounds__(256) k_exp_up_mx4c(const uint8_t* __restrict__
     __shared__ float hv[32];
     __shared__ int pl[MAXT * N_USED], on[MAXT * N_USED];
     __shared__ int uslot[MAXT * N_USED], uoff[MAXT * N_USED + 1];
-    const int ng = present_picks_grouped(slot, ids, T, uslot, uoff, pl, on);
+    const int ng = mx4c_groups(slot, ids, T, uslot, uoff, pl, on);
     if (blockIdx.x == 0) {
         if (threadIdx.x == 0) work->nu = ng;
         if (threadIdx.x < ng) work->uslot[threadIdx.x] = uslot[threadIdx.x];
@@ -2751,6 +2784,42 @@ __global__ void __launch_bounds__(1024) k_x_put_get(Xchg x, int slot, int G, int
             if (p < G) { s.x += v[p].x; s.y += v[p].y; s.z += v[p].z; s.w += v[p].w; }
         if (cp) { s.x += vc.x; s.y += vc.y; s.z += vc.z; s.w += vc.w; }
         *reinterpret_cast<float4*>(dst + (size_t) t * ldd + c) = s;
+    }
+}
+
+// Three cards, one thread per float4 column. Issue the two remote reads
+// together and add in card order, with the CPU contribution last.
+template<int W, int LD, bool CPU>
+__global__ void __launch_bounds__(W / 4) k_x_three(Xchg x, int slot, int self, const float* __restrict__ src,
+                                                    float* __restrict__ dst, int T, uint32_t epoch) {
+    const int col = threadIdx.x, p = slot * (MAX_CARDS + 1);
+    auto* flag = x.flag + p;
+    auto* base = x.buf + (size_t) p * x.xcap;
+    auto* mine = reinterpret_cast<float4*>(base + (size_t) self * x.xcap);
+    const auto* local = reinterpret_cast<const float4*>(src);
+    const auto* lo = reinterpret_cast<const float4*>(base + (self == 0 ? x.xcap : 0));
+    const auto* hi = reinterpret_cast<const float4*>(base + (self == 2 ? x.xcap : 2*x.xcap));
+    for (int t = 0; t < T; ++t) mine[t * (W / 4) + col] = local[t * (LD / 4) + col];
+    __threadfence_system();
+    __syncthreads();
+    if (col == 0) flag[self] = epoch;
+    if (col != self && col < (CPU ? 4 : 3)) {
+        while (flag[col == 3 ? MAX_CARDS : col] != epoch) { }
+        __threadfence_system();
+    }
+    __syncthreads();
+#pragma unroll 2
+    for (int t = 0; t < T; ++t) {
+        const int i = t * (W / 4) + col;
+        const float4 a = local[t * (LD / 4) + col], b = __ldcv(lo + i), c = __ldcv(hi + i);
+        const float4 v0 = self == 0 ? a : b, v1 = self == 1 ? a : (self == 0 ? b : c), v2 = self == 2 ? a : c;
+        float4 sum = make_float4(v0.x + v1.x + v2.x, v0.y + v1.y + v2.y, v0.z + v1.z + v2.z, v0.w + v1.w + v2.w);
+        if (CPU && col >= N_EMBD / 4) {
+            const float4 h = __ldcv(reinterpret_cast<const float4*>(base + (size_t) MAX_CARDS * x.xcap)
+                                    + t * (LATENT / 4) + col - N_EMBD / 4);
+            sum.x += h.x; sum.y += h.y; sum.z += h.z; sum.w += h.w;
+        }
+        reinterpret_cast<float4*>(dst)[t * (LD / 4) + col] = sum;
     }
 }
 
