@@ -902,6 +902,13 @@ void Engine::prefill(const int* tok, int T, int pos0) {
                     Rc = std::max(16, std::min(p.R, (int) ((size_t) (8u << 20) / (size_t) ldsc)));
                     if (rc_align && use_sel && Rc >= 64) Rc &= ~63;
                 }
+                // p.c32 is free after the index weights. One padded group of 16 queries fits when T >= 16.
+                const bool pack_q = use_sel && idx_opt && !old_sc && !s8_sc && T >= 16 && pos0 + T >= 4096;
+                uint4* packed = reinterpret_cast<uint4*>(p.c32);
+                if (pack_q) {
+                    Rc &= ~15;
+                    k_idx_pack_q<<<dim3((T + 15) / 16, IDX_H), 32 * (IDX_D / 16), 0, s>>>(p.iq, packed, T);
+                }
                 for (int r0 = 0; r0 < T; r0 += Rc) {
                     const int nr = std::min(Rc, T - r0);
                     if (use_sel) {
@@ -915,6 +922,10 @@ void Engine::prefill(const int* tok, int T, int pos0) {
                         k_idx_scores_tc_s8<<<dim3((unsigned) ((nl + 63) / 64), (unsigned) ((nr + 63) / 64)), 128, 0, s>>>(
                             p.iq + (size_t) r0 * IDX_H * IDX_D, p.iw + (size_t) r0 * IDX_H, IDX_H, 1.0f / sqrtf((float) (IDX_H * IDX_D)), isc_buf,
                             ldsc, ikm, nr);
+                        else if (pack_q)
+                        k_idx_scores_tc<true, true><<<dim3((nr + 63) / 64, (nl + 63) / 64), 128, 0, s>>>(
+                            nullptr, p.iw + (size_t) r0 * IDX_H, IDX_H, 1.0f / sqrtf((float) (IDX_H * IDX_D)), L.ic, isc_buf,
+                            ldsc, ikm, nr, packed + (size_t) r0 * IDX_H * IDX_D / 8);
                         else if (idx_opt)
                         k_idx_scores_tc<true><<<dim3((unsigned) ((nr + 63) / 64), (unsigned) ((nl + 63) / 64)), 128, 0, s>>>(
                             p.iq + (size_t) r0 * IDX_H * IDX_D, p.iw + (size_t) r0 * IDX_H, IDX_H, 1.0f / sqrtf((float) (IDX_H * IDX_D)), L.ic, isc_buf,
